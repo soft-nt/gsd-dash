@@ -1,16 +1,14 @@
 # GSD Dashboard
 
-## Current Milestone: v1.1 Analytics & Detail Views
+## Current Milestone: v1.1 Enhanced Detail Views
 
-**Goal:** Add historical analytics and enhanced detail views to help users understand project velocity, patterns, and plan details over time.
+**Goal:** Add enhanced detail views to help users understand plan details, dependencies, and wave organization without requiring historical data storage.
 
 **Target features:**
-- Velocity trends (plans/day, tasks/hour)
-- Phase duration patterns
-- Milestone progress timeline
-- Requirement completion rate
-- Plan drill-down with summary content and dependencies
+- Plan drill-down with summary content (accomplishments, decisions, issues)
+- Plan dependency visualization (requires/provides relationships)
 - Enhanced wave display with goals, dependencies, and status
+- Filtering by completion status and phase
 
 ## Current State
 

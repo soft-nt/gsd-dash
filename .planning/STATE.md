@@ -5,14 +5,14 @@
 See: .planning/PROJECT.md (updated 2026-02-22)
 
 **Core value:** Developers can instantly see where they are in their GSD project, what to do next, and what remains - without leaving the terminal or parsing multiple markdown files.
-**Current focus:** Milestone v1.1 - Analytics & Detail Views
+**Current focus:** Milestone v1.1 - Enhanced Detail Views
 
 ## Current Position
 
 Phase: Not started (defining requirements)
 Plan: —
 Status: Defining requirements
-Last activity: 2026-02-22 — Milestone v1.1 Analytics & Detail Views started
+Last activity: 2026-02-22 — Milestone v1.1 Enhanced Detail Views started
 
 ## Performance Metrics
 
