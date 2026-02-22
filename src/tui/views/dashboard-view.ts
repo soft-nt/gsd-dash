@@ -54,10 +54,7 @@ export function extractNavigableItems(data: DashboardData): NavigableItem[] {
 
 /**
  * Extracts wave-level navigable items for a specific phase.
- * Shows wave summaries (what each wave accomplishes).
- * NOTE: This is a placeholder that generates wave items from roadmap data.
- * In a real implementation, this would call buildWaveGroupsForPhase to get actual wave data from plan files.
- * For now, it uses a simple heuristic based on plan IDs.
+ * Uses actual wave data from phase directory plan files.
  * @param data - The dashboard data
  * @param phaseNumber - The phase number to extract waves from
  * @returns Array of navigable wave items
@@ -68,49 +65,88 @@ export function extractWaveItemsForPhase(
 ): NavigableItem[] {
   const items: NavigableItem[] = [];
 
-  // Find phase plans in roadmap
-  const phase = data.roadmap.phases.find((p) => p.number === phaseNumber);
-  if (!phase || phase.plans.length === 0) {
+  // Get actual wave data from phaseWaves map
+  const waveGroups = data.phaseWaves.get(phaseNumber);
+  if (!waveGroups || waveGroups.length === 0) {
     return items;
   }
 
-  // Group plans by wave using a simple heuristic
-  // (In production, this should use buildWaveGroupsForPhase from data-loader)
-  const waveMap = new Map<number, typeof phase.plans>();
-
-  for (const plan of phase.plans) {
-    // Extract wave number from plan ID
-    // Simple heuristic: group consecutive plans into waves of 3
-    const planParts = plan.id.split('-');
-    const planNum = parseInt(planParts[1], 10);
-    const wave = Math.ceil(planNum / 3);
-
-    const existing = waveMap.get(wave) || [];
-    waveMap.set(wave, [...existing, plan]);
-  }
+  // Find phase in roadmap for plan descriptions
+  const phase = data.roadmap.phases.find((p) => p.number === phaseNumber);
 
   // Create navigable items for each wave
-  const sortedWaves = Array.from(waveMap.keys()).sort((a, b) => a - b);
+  for (const waveGroup of waveGroups) {
+    const completedCount = waveGroup.plans.filter((p) => p.completed).length;
+    const totalCount = waveGroup.plans.length;
+    const status = waveGroup.allComplete ? '✓' : `${completedCount}/${totalCount}`;
 
-  for (const wave of sortedWaves) {
-    const plans = waveMap.get(wave)!;
-    const completedCount = plans.filter((p) => p.completed).length;
-    const allComplete = completedCount === plans.length;
-    const status = allComplete ? '✓' : `${completedCount}/${plans.length}`;
-
-    // Generate wave summary from plan descriptions
-    const planNames = plans.map((p) => p.description).join('; ');
-    const summary =
-      planNames.length > 60
-        ? `${planNames.substring(0, 57)}...`
-        : planNames;
+    // Generate wave summary from plan IDs (try to get descriptions from roadmap if available)
+    let summary = '';
+    if (phase && phase.plans.length > 0) {
+      const planDescriptions = waveGroup.plans
+        .map((wp) => {
+          const roadmapPlan = phase.plans.find((p) => p.id === wp.planId);
+          return roadmapPlan?.description || wp.planId;
+        })
+        .join('; ');
+      summary = planDescriptions.length > 60
+        ? `${planDescriptions.substring(0, 57)}...`
+        : planDescriptions;
+    } else {
+      // Fallback to plan IDs if roadmap doesn't have plan details
+      const planIds = waveGroup.plans.map((p) => p.planId).join(', ');
+      summary = planIds.length > 60
+        ? `${planIds.substring(0, 57)}...`
+        : planIds;
+    }
 
     items.push({
-      id: `phase-${phaseNumber}-wave-${wave}`,
+      id: `phase-${phaseNumber}-wave-${waveGroup.wave}`,
       type: 'wave',
-      label: `Wave ${wave} [${status}]: ${summary}`,
-      metadata: { phaseNumber, wave },
+      label: `Wave ${waveGroup.wave} [${status}]: ${summary}`,
+      metadata: { phaseNumber, wave: waveGroup.wave },
     });
+  }
+
+  return items;
+}
+
+/**
+ * Extracts plan-level navigable items for a specific phase.
+ * Uses actual wave data from phase directory plan files.
+ * @param data - The dashboard data
+ * @param phaseNumber - The phase number to extract plans from
+ * @returns Array of navigable plan items
+ */
+export function extractPlanItemsForPhase(
+  data: DashboardData,
+  phaseNumber: number
+): NavigableItem[] {
+  const items: NavigableItem[] = [];
+
+  // Get actual wave data from phaseWaves map
+  const waveGroups = data.phaseWaves.get(phaseNumber);
+  if (!waveGroups || waveGroups.length === 0) {
+    return items;
+  }
+
+  // Find phase in roadmap for plan descriptions
+  const phase = data.roadmap.phases.find((p) => p.number === phaseNumber);
+
+  // Create navigable items for each plan (organized by wave)
+  for (const waveGroup of waveGroups) {
+    for (const plan of waveGroup.plans) {
+      // Find plan description from roadmap if available
+      const roadmapPlan = phase?.plans.find((p) => p.id === plan.planId);
+      const description = roadmapPlan?.description || plan.filename;
+
+      items.push({
+        id: `plan-${plan.planId}`,
+        type: 'plan',
+        label: `${plan.planId} - ${description}`,
+        metadata: { phaseNumber, wave: waveGroup.wave },
+      });
+    }
   }
 
   return items;
@@ -396,27 +432,46 @@ export function renderPhaseDetailView(
   );
   sections.push('');
 
-  // Waves section
-  sections.push(sectionHeader('Waves'));
+  // Plans section (grouped by wave)
+  sections.push(sectionHeader('Plans'));
   sections.push('');
 
-  const waveItems = extractWaveItemsForPhase(data, phaseNumber);
+  const waveGroups = data.phaseWaves.get(phaseNumber);
 
-  if (waveItems.length === 0) {
-    sections.push(`  ${dim('No waves found for this phase')}`);
+  if (!waveGroups || waveGroups.length === 0) {
+    sections.push(`  ${dim('No plans found for this phase')}`);
   } else {
-    waveItems.forEach((item, idx) => {
-      const isSelected = idx === selection.selectedIndex;
+    // Render all plans organized by wave
+    let itemIndex = 0;
+    for (const waveGroup of waveGroups) {
+      // Wave header
+      sections.push(`  ${bold(`Wave ${waveGroup.wave}`)}`);
+      sections.push('');
 
-      let formattedText: string;
-      if (isSelected) {
-        formattedText = `  ${green('►')} ${green(item.label)}`;
-      } else {
-        formattedText = `    ${item.label}`;
+      // Render each plan in the wave
+      for (const plan of waveGroup.plans) {
+        const isSelected = itemIndex === selection.selectedIndex;
+
+        // Find plan description from roadmap if available
+        const roadmapPlan = phase?.plans.find((p) => p.id === plan.planId);
+        const description = roadmapPlan?.description || plan.filename;
+
+        const statusIcon = plan.completed ? green('✓') : yellow('○');
+        const planText = `${statusIcon} ${plan.planId} - ${description}`;
+
+        let formattedText: string;
+        if (isSelected) {
+          formattedText = `    ${green('►')} ${green(planText)}`;
+        } else {
+          formattedText = `      ${plan.completed ? dim(planText) : planText}`;
+        }
+
+        sections.push(formattedText);
+        itemIndex++;
       }
 
-      sections.push(formattedText);
-    });
+      sections.push('');
+    }
   }
 
   sections.push('');

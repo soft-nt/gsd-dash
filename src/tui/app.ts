@@ -12,7 +12,7 @@ import type { ViewStack, SelectionState, KeyAction, View } from './types.js';
 import {
   renderInteractiveDashboard,
   extractNavigableItems,
-  extractWaveItemsForPhase,
+  extractPlanItemsForPhase,
   renderPhaseDetailView,
 } from './views/dashboard-view.js';
 import { dim } from '../dashboard/formatter.js';
@@ -49,7 +49,7 @@ export async function startInteractive(planningDir: string): Promise<void> {
       case 'phase-detail': {
         const phaseNumber = (currentView.data as { phaseNumber?: number })?.phaseNumber;
         if (phaseNumber) {
-          return extractWaveItemsForPhase(data, phaseNumber);
+          return extractPlanItemsForPhase(data, phaseNumber);
         }
         return [];
       }

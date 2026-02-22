@@ -73,6 +73,25 @@ function createMockDashboardData(): DashboardData {
         allComplete: false,
       },
     ],
+    phaseWaves: new Map([
+      [5, [
+        {
+          wave: 1,
+          plans: [
+            { planId: '05-01', filename: '05-01-PLAN.md', wave: 1, completed: true },
+            { planId: '05-02', filename: '05-02-PLAN.md', wave: 1, completed: true },
+          ],
+          allComplete: true,
+        },
+        {
+          wave: 2,
+          plans: [
+            { planId: '05-03', filename: '05-03-PLAN.md', wave: 2, completed: false },
+          ],
+          allComplete: false,
+        },
+      ]],
+    ]),
   };
 }
 
@@ -141,6 +160,7 @@ describe('renderInteractiveDashboard', () => {
       },
       phaseScans: [],
       currentPhaseWaves: [],
+      phaseWaves: new Map(),
     };
 
     const selection = createSelection(0); // No items
@@ -254,6 +274,7 @@ describe('extractNavigableItems', () => {
       },
       phaseScans: [],
       currentPhaseWaves: [],
+      phaseWaves: new Map(),
     };
 
     const items = extractNavigableItems(emptyData);

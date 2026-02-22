@@ -360,6 +360,7 @@ function createMockData(overrides: Partial<DashboardDataRaw> = {}): DashboardDat
     requirements,
     phaseScans: overrides.phaseScans ?? [],
     currentPhaseWaves: overrides.currentPhaseWaves ?? [],
+    phaseWaves: overrides.phaseWaves ?? new Map(),
   };
 }
 
@@ -399,4 +400,5 @@ interface DashboardDataRaw {
   };
   phaseScans?: readonly any[];
   currentPhaseWaves?: WaveGroup[];
+  phaseWaves?: ReadonlyMap<number, readonly WaveGroup[]>;
 }

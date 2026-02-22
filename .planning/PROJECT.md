@@ -2,13 +2,14 @@
 
 ## Current Milestone: v1.1 Enhanced Detail Views
 
-**Goal:** Add enhanced detail views to help users understand plan details, dependencies, and wave organization without requiring historical data storage.
+**Goal:** Add interactive navigation and enhanced detail views to help users drill into plan details, dependencies, and wave organization.
 
 **Target features:**
+- Interactive TUI navigation (keyboard-driven, drill-down with enter, back with esc)
 - Plan drill-down with summary content (accomplishments, decisions, issues)
 - Plan dependency visualization (requires/provides relationships)
 - Enhanced wave display with goals, dependencies, and status
-- Filtering by completion status and phase
+- Interactive filtering by completion status and phase
 
 ## Current State
 

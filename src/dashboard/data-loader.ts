@@ -29,7 +29,7 @@ export async function loadDashboardData(planningDir: string): Promise<DashboardD
   const requirements = parseRequirements(requirementsContent);
   const phaseScans = await scanPhases(planningDir);
 
-  // Build wave groupings for the current phase
+  // Build wave groupings for the current phase (legacy)
   const currentPhaseWaves = await buildWaveGroups(
     planningDir,
     phaseScans,
@@ -37,12 +37,26 @@ export async function loadDashboardData(planningDir: string): Promise<DashboardD
     roadmap
   );
 
+  // Build wave groupings for ALL phases
+  const phaseWavesMap = new Map<number, readonly WaveGroup[]>();
+  for (const phaseScan of phaseScans) {
+    const phaseNumber = parseInt(phaseScan.phaseNumber, 10);
+    const waves = await buildWaveGroupsForPhase(
+      planningDir,
+      phaseScans,
+      phaseNumber,
+      roadmap
+    );
+    phaseWavesMap.set(phaseNumber, waves);
+  }
+
   return {
     state,
     roadmap,
     requirements,
     phaseScans,
     currentPhaseWaves,
+    phaseWaves: phaseWavesMap,
   };
 }
 

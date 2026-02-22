@@ -20,5 +20,6 @@ export interface DashboardData {
   readonly roadmap: RoadmapData;
   readonly requirements: RequirementsSummary;
   readonly phaseScans: readonly PhaseScanResult[];
-  readonly currentPhaseWaves: readonly WaveGroup[];  // wave groupings for the current phase
+  readonly currentPhaseWaves: readonly WaveGroup[];  // wave groupings for the current phase (legacy - use phaseWaves instead)
+  readonly phaseWaves: ReadonlyMap<number, readonly WaveGroup[]>;  // wave groupings for all phases, keyed by phase number
 }
