@@ -6,6 +6,7 @@ export interface WavePlan {
   readonly filename: string;     // e.g. "03-01-PLAN.md"
   readonly wave: number;         // wave number from frontmatter (default 1 if not found)
   readonly completed: boolean;   // from roadmap plan entry or summary file existence
+  readonly summary: string;      // one-liner from SUMMARY.md or description from PLAN.md
 }
 
 /** A group of plans sharing the same wave number */

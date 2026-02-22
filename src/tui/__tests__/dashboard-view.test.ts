@@ -60,15 +60,15 @@ function createMockDashboardData(): DashboardData {
       {
         wave: 1,
         plans: [
-          { planId: '05-01', filename: '05-01-PLAN.md', wave: 1, completed: true },
-          { planId: '05-02', filename: '05-02-PLAN.md', wave: 1, completed: true },
+          { planId: '05-01', filename: '05-01-PLAN.md', wave: 1, completed: true, summary: 'TUI State Management' },
+          { planId: '05-02', filename: '05-02-PLAN.md', wave: 1, completed: true, summary: 'Keyboard Input Handler' },
         ],
         allComplete: true,
       },
       {
         wave: 2,
         plans: [
-          { planId: '05-03', filename: '05-03-PLAN.md', wave: 2, completed: false },
+          { planId: '05-03', filename: '05-03-PLAN.md', wave: 2, completed: false, summary: 'Interactive Dashboard' },
         ],
         allComplete: false,
       },
@@ -78,15 +78,15 @@ function createMockDashboardData(): DashboardData {
         {
           wave: 1,
           plans: [
-            { planId: '05-01', filename: '05-01-PLAN.md', wave: 1, completed: true },
-            { planId: '05-02', filename: '05-02-PLAN.md', wave: 1, completed: true },
+            { planId: '05-01', filename: '05-01-PLAN.md', wave: 1, completed: true, summary: 'TUI State Management' },
+            { planId: '05-02', filename: '05-02-PLAN.md', wave: 1, completed: true, summary: 'Keyboard Input Handler' },
           ],
           allComplete: true,
         },
         {
           wave: 2,
           plans: [
-            { planId: '05-03', filename: '05-03-PLAN.md', wave: 2, completed: false },
+            { planId: '05-03', filename: '05-03-PLAN.md', wave: 2, completed: false, summary: 'Interactive Dashboard' },
           ],
           allComplete: false,
         },

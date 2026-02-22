@@ -122,11 +122,20 @@ export async function buildWaveGroupsForPhase(
       phaseScan.summaryFiles
     );
 
+    // Load summary description
+    const summary = await loadPlanSummary(
+      phaseDir,
+      planId,
+      completed,
+      planContent
+    );
+
     wavePlans.push({
       planId,
       filename: planFile,
       wave,
       completed,
+      summary,
     });
   }
 
@@ -220,4 +229,38 @@ function isPlanCompleted(
   // Check for summary file (e.g., "01-02-SUMMARY.md")
   const summaryFilename = `${planId}-SUMMARY.md`;
   return summaryFiles.includes(summaryFilename);
+}
+
+/**
+ * Loads the plan summary description.
+ * For completed plans: extracts "One-liner" from SUMMARY.md
+ * For incomplete plans: extracts brief description from PLAN.md objective
+ */
+async function loadPlanSummary(
+  phaseDir: string,
+  planId: string,
+  completed: boolean,
+  planContent: string
+): Promise<string> {
+  if (completed) {
+    // Try to read SUMMARY.md
+    const summaryPath = join(phaseDir, `${planId}-SUMMARY.md`);
+    const summaryContent = await readFileSafe(summaryPath);
+
+    // Extract "One-liner:" field
+    const oneLinerMatch = summaryContent.match(/\*\*One-liner:\*\*\s*(.+?)(?=\n\n|$)/s);
+    if (oneLinerMatch) {
+      return oneLinerMatch[1].trim();
+    }
+  }
+
+  // Fallback: extract brief description from PLAN.md
+  // Look for the objective section first line
+  const objectiveMatch = planContent.match(/<objective>\s*\n\s*([^\n]+)/);
+  if (objectiveMatch) {
+    return objectiveMatch[1].trim();
+  }
+
+  // Final fallback: use filename
+  return `${planId}-PLAN.md`;
 }

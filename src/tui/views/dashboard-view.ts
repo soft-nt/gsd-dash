@@ -136,14 +136,10 @@ export function extractPlanItemsForPhase(
   // Create navigable items for each plan (organized by wave)
   for (const waveGroup of waveGroups) {
     for (const plan of waveGroup.plans) {
-      // Find plan description from roadmap if available
-      const roadmapPlan = phase?.plans.find((p) => p.id === plan.planId);
-      const description = roadmapPlan?.description || plan.filename;
-
       items.push({
         id: `plan-${plan.planId}`,
         type: 'plan',
-        label: `${plan.planId} - ${description}`,
+        label: `${plan.planId}: ${plan.summary}`,
         metadata: { phaseNumber, wave: waveGroup.wave },
       });
     }
@@ -452,12 +448,8 @@ export function renderPhaseDetailView(
       for (const plan of waveGroup.plans) {
         const isSelected = itemIndex === selection.selectedIndex;
 
-        // Find plan description from roadmap if available
-        const roadmapPlan = phase?.plans.find((p) => p.id === plan.planId);
-        const description = roadmapPlan?.description || plan.filename;
-
         const statusIcon = plan.completed ? green('✓') : yellow('○');
-        const planText = `${statusIcon} ${plan.planId} - ${description}`;
+        const planText = `${statusIcon} ${plan.planId}: ${plan.summary}`;
 
         let formattedText: string;
         if (isSelected) {

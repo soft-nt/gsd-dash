@@ -209,15 +209,15 @@ describe('renderDashboard', () => {
       {
         wave: 1,
         plans: [
-          { planId: '03-01', filename: '03-01-PLAN.md', wave: 1, completed: true },
-          { planId: '03-02', filename: '03-02-PLAN.md', wave: 1, completed: true },
+          { planId: '03-01', filename: '03-01-PLAN.md', wave: 1, completed: true, summary: 'Test plan 1' },
+          { planId: '03-02', filename: '03-02-PLAN.md', wave: 1, completed: true, summary: 'Test plan 2' },
         ],
         allComplete: true,
       },
       {
         wave: 2,
         plans: [
-          { planId: '03-03', filename: '03-03-PLAN.md', wave: 2, completed: false },
+          { planId: '03-03', filename: '03-03-PLAN.md', wave: 2, completed: false, summary: 'Test plan 3' },
         ],
         allComplete: false,
       },
