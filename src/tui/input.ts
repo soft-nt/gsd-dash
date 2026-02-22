@@ -36,8 +36,9 @@ export function parseKey(str: string | undefined, key: KeyInfo | undefined): Key
     return 'quit';
   }
 
-  // Priority 2: Arrow keys
+  // Priority 2-4: All key mappings in single switch
   switch (key.name) {
+    // Arrow keys
     case 'up':
       return 'up';
     case 'down':
@@ -46,10 +47,8 @@ export function parseKey(str: string | undefined, key: KeyInfo | undefined): Key
       return 'back';
     case 'right':
       return 'enter';
-  }
 
-  // Priority 3: Vim navigation (hjkl)
-  switch (key.name) {
+    // Vim navigation (hjkl)
     case 'k':
       return 'up';
     case 'j':
@@ -58,20 +57,19 @@ export function parseKey(str: string | undefined, key: KeyInfo | undefined): Key
       return 'back';
     case 'l':
       return 'enter';
-  }
 
-  // Priority 4: Special keys
-  switch (key.name) {
+    // Special keys
     case 'return':
       return 'enter';
     case 'escape':
       return 'back';
     case 'q':
       return 'quit';
-  }
 
-  // Priority 5: Unknown key
-  return 'unknown';
+    // Unknown key
+    default:
+      return 'unknown';
+  }
 }
 
 /**
