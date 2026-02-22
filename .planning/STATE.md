@@ -11,10 +11,10 @@ See: .planning/PROJECT.md (updated 2026-02-22)
 ## Current Position
 
 Phase: 6 of 6 (Replace custom parsers with gsd-tools.js integration)
-Plan: 0 of ? in current phase
+Plan: 1 of 3 in current phase
 Milestone: v1.2 Architecture Refactoring
-Status: Not started
-Last activity: 2026-02-22 — Phase 6 added to roadmap
+Status: In progress
+Last activity: 2026-02-22 — Completed plan 06-01 (gsd-tools.js client foundation)
 
 Progress: [█████████░] 83% (5 of 6 phases complete)
 
@@ -31,6 +31,11 @@ Progress: [█████████░] 83% (5 of 6 phases complete)
 - Average duration: ~10 min per plan
 - Milestone duration: 1 day
 - Last plan: 05-04 (Gap closure: file watcher integration)
+
+**v1.2 Milestone (In Progress):**
+- Total plans completed: 1
+- Average duration: 6 min per plan
+- Last plan: 06-01 (gsd-tools.js client foundation)
 
 ## Accumulated Context
 
@@ -56,6 +61,12 @@ Recent decisions affecting current work:
 - Phase-based top-level navigation: Enables drill-down into all phases including completed ones for project history visibility (05-03)
 - Wave summaries from plan descriptions: Shows what each wave accomplishes via aggregated plan descriptions (05-03)
 
+**v1.2 decisions:**
+- Use execSync for gsd-tools.js shell calls: Synchronous blocking acceptable for CLI tool, simpler than async (06-01)
+- Return empty structures on error instead of throwing: Dashboard stays operational even with missing .planning/ (06-01)
+- Integration tests against real gsd-tools.js: Tests actual behavior instead of mocking assumptions (06-01)
+- Document missing gsd-tools.js commands as placeholders: state-snapshot and phase-plan-index don't exist yet, marked with TODOs (06-01)
+
 ### Pending Todos
 
 None yet.
@@ -66,7 +77,16 @@ None yet.
 
 ### Blockers/Concerns
 
-**Phase 5 - Interactive TUI Infrastructure:**
+**Phase 6 - gsd-tools.js Integration:**
+- gsd-tools.js missing expected commands: state-snapshot and phase-plan-index don't exist yet
+- Research assumed these commands were available, but only `roadmap analyze` is implemented
+- Next plans need to either:
+  1. Extend gsd-tools.js to add missing commands (modifies GSD framework)
+  2. Implement parsing in dashboard client (duplicates logic but self-contained)
+  3. Continue using existing custom parsers temporarily
+- Recommend focusing on roadmap integration (which works) in next plan, defer state/phase integration
+
+**Phase 5 - Interactive TUI Infrastructure (completed):**
 - Requires rearchitecting v1.0's passive rendering model to handle keyboard input and view state
 - Must preserve auto-refresh capability while handling interactive navigation
 - Complexity trade-off: TUI adds significant state management vs simpler command-based approach
@@ -79,6 +99,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-02-22 (Phase 5 execution)
-Stopped at: Completed Phase 5 (all 4 plans done)
-Resume with: v1.1 milestone complete. Ready for next milestone planning if needed.
+Last session: 2026-02-22 (Phase 6 execution)
+Stopped at: Completed 06-01-PLAN.md (gsd-tools.js client foundation)
+Resume with: Phase 6 plan 2 of 3 - can proceed with roadmap parser replacement using working analyzeRoadmap() function
