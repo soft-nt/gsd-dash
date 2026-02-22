@@ -12,7 +12,7 @@ import {
   loadDashboardDataViaGsdTools,
 } from '../adapter.js';
 import type { GsdToolsRoadmap, GsdPhasePlanIndex } from '../gsd-tools-types.js';
-import type { PhaseInfo } from '../../parsers/types.js';
+import type { PhaseInfo } from '../../dashboard/types.js';
 
 describe('adaptRoadmapPhases', () => {
   it('transforms gsd-tools.js phases to PhaseInfo format', () => {

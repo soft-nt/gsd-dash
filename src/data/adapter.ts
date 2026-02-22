@@ -20,6 +20,9 @@ import type {
   GsdPlan,
 } from './gsd-tools-types.js';
 import type {
+  DashboardData,
+  WaveGroup,
+  WavePlan,
   PhaseInfo,
   PlanEntry,
   ProjectState,
@@ -28,8 +31,7 @@ import type {
   RequirementItem,
   RoadmapData,
   PhaseScanResult,
-} from '../parsers/types.js';
-import type { DashboardData, WaveGroup, WavePlan } from '../dashboard/types.js';
+} from '../dashboard/types.js';
 
 /**
  * Adapts gsd-tools.js roadmap phases to PhaseInfo format.
