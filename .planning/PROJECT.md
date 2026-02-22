@@ -1,5 +1,17 @@
 # GSD Dashboard
 
+## Current Milestone: v1.1 Analytics & Detail Views
+
+**Goal:** Add historical analytics and enhanced detail views to help users understand project velocity, patterns, and plan details over time.
+
+**Target features:**
+- Velocity trends (plans/day, tasks/hour)
+- Phase duration patterns
+- Milestone progress timeline
+- Requirement completion rate
+- Plan drill-down with summary content and dependencies
+- Enhanced wave display with goals, dependencies, and status
+
 ## Current State
 
 **Version:** v1.0 MVP (shipped 2026-02-22)
@@ -42,7 +54,7 @@ Developers can instantly see where they are in their GSD project, what to do nex
 
 ### Active
 
-(Next milestone will define new requirements)
+<!-- v1.1 Analytics & Detail Views requirements will be defined during milestone setup -->
 
 ### Out of Scope
 
@@ -50,7 +62,6 @@ Developers can instantly see where they are in their GSD project, what to do nex
 - GUI desktop application — Terminal-only
 - Editing capabilities — Read-only view of GSD state
 - Multi-project management — Focus on single project directory
-- Historical analytics or session recording — Just current state
 
 ## Context
 
@@ -82,4 +93,4 @@ The GSD workflow uses phases, waves (execution units within phases), plans, and 
 | ANSI escape codes for formatting | Match Claude Code CLI rendering style | ✓ Good — Colors, bold, dim working well |
 
 ---
-*Last updated: 2026-02-22 after v1.0 MVP milestone completion*
+*Last updated: 2026-02-22 after v1.1 milestone start*
