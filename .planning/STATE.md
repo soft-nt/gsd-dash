@@ -11,12 +11,12 @@ See: .planning/PROJECT.md (updated 2026-02-22)
 ## Current Position
 
 Phase: 6 of 6 (Replace custom parsers with gsd-tools.js integration)
-Plan: 2 of 3 in current phase
+Plan: 3 of 3 complete
 Milestone: v1.2 Architecture Refactoring
-Status: In progress
-Last activity: 2026-02-22 — Completed plan 06-02 (data adapter with gsd-tools.js integration)
+Status: Complete
+Last activity: 2026-02-22 — Completed plan 06-03 (complete cutover to gsd-tools adapter)
 
-Progress: [█████████░] 83% (5 of 6 phases complete)
+Progress: [██████████] 100% (6 of 6 phases complete)
 
 ## Performance Metrics
 
@@ -32,10 +32,11 @@ Progress: [█████████░] 83% (5 of 6 phases complete)
 - Milestone duration: 1 day
 - Last plan: 05-04 (Gap closure: file watcher integration)
 
-**v1.2 Milestone (In Progress):**
-- Total plans completed: 2
-- Average duration: 4.5 min per plan
-- Last plan: 06-02 (data adapter with gsd-tools.js integration)
+**v1.2 Milestone (Complete):**
+- Total plans completed: 3
+- Average duration: 4.3 min per plan
+- Milestone duration: 13 minutes
+- Last plan: 06-03 (complete cutover to gsd-tools adapter)
 
 ## Accumulated Context
 
@@ -69,6 +70,9 @@ Recent decisions affecting current work:
 - Copy state-parser.ts and requirements-parser.ts regex logic into adapter: gsd-tools.js doesn't parse these formats correctly, pragmatic to reuse working code (06-02)
 - Scan phases directory to discover phases in collapsed details tags: gsd-tools.js roadmap analyze misses phases inside HTML details tags (06-02)
 - Merge gsd-tools.js phases with disk-scanned phases: gsd-tools.js provides authoritative metadata, disk scan fills gaps for complete coverage (06-02)
+- Remove buildWaveGroupsForPhase from public API: Function no longer needed, wave grouping handled by adapter (06-03)
+- Consolidate all types in dashboard/types.ts: Dashboard is primary consumer, types should live with consumer (06-03)
+- Simplify data-loader tests to integration tests: Adapter has comprehensive unit tests, avoid duplication (06-03)
 
 ### Pending Todos
 
@@ -80,14 +84,11 @@ None yet.
 
 ### Blockers/Concerns
 
-**Phase 6 - gsd-tools.js Integration:**
-- gsd-tools.js missing expected commands: state-snapshot and phase-plan-index don't exist yet
-- Research assumed these commands were available, but only `roadmap analyze` is implemented
-- Next plans need to either:
-  1. Extend gsd-tools.js to add missing commands (modifies GSD framework)
-  2. Implement parsing in dashboard client (duplicates logic but self-contained)
-  3. Continue using existing custom parsers temporarily
-- Recommend focusing on roadmap integration (which works) in next plan, defer state/phase integration
+**Phase 6 - gsd-tools.js Integration (RESOLVED):**
+- Issue: gsd-tools.js missing state-snapshot and phase-plan-index commands
+- Resolution: Implemented direct parsing in adapter (pragmatic solution)
+- Outcome: Successfully integrated gsd-tools.js for roadmap + supplemented with direct file parsing for state/requirements
+- Phase complete with all 3 plans done, 1621 net lines removed
 
 **Phase 5 - Interactive TUI Infrastructure (completed):**
 - Requires rearchitecting v1.0's passive rendering model to handle keyboard input and view state
@@ -102,6 +103,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-02-22 (Phase 6 execution)
-Stopped at: Completed 06-02-PLAN.md (data adapter with gsd-tools.js integration)
-Resume with: Phase 6 plan 3 of 3 - replace old parsers in dashboard/data-loader.ts with new loadDashboardDataViaGsdTools
+Last session: 2026-02-22 (Phase 6 completion)
+Stopped at: Completed 06-03-PLAN.md (complete cutover to gsd-tools adapter) — Phase 6 complete, v1.2 milestone complete
+Resume with: All phases complete. Ready for v1.3 or new feature development.
