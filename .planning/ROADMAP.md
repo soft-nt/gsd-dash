@@ -53,8 +53,8 @@ See: `.planning/milestones/v1.0-ROADMAP.md` for full details
 **Plans:** 3 plans
 
 Plans:
-- [ ] 05-01-PLAN.md — TDD: View stack and selection state (pure logic)
-- [ ] 05-02-PLAN.md — TDD: Keyboard input handler (key mapping + terminal lifecycle)
+- [x] 05-01-PLAN.md — TDD: View stack and selection state (pure logic)
+- [x] 05-02-PLAN.md — TDD: Keyboard input handler (key mapping + terminal lifecycle)
 - [ ] 05-03-PLAN.md — Interactive renderer, app loop, and CLI wiring
 
 #### Phase 6: Plan Detail Views
@@ -109,7 +109,7 @@ Plans:
 | 2. File Parsing Engine | v1.0 | 3/3 | ✓ Complete | 2026-02-22 |
 | 3. Dashboard Display | v1.0 | 3/3 | ✓ Complete | 2026-02-22 |
 | 4. Live Updates | v1.0 | 2/2 | ✓ Complete | 2026-02-22 |
-| 5. Interactive TUI Infrastructure | v1.1 | 0/3 | Not started | - |
+| 5. Interactive TUI Infrastructure | v1.1 | 2/3 | In progress | - |
 | 6. Plan Detail Views | v1.1 | 0/? | Not started | - |
 | 7. Wave Enhancements | v1.1 | 0/? | Not started | - |
 
