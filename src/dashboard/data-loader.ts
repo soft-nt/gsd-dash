@@ -1,7 +1,7 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parse as parseYaml } from 'yaml';
-import type { DashboardData, WaveGroup, WavePlan } from './types.js';
+import type { DashboardData, WaveGroup, WavePlan, PlanMetrics } from './types.js';
 import {
   parseState,
   parseRequirements,
@@ -131,12 +131,18 @@ export async function buildWaveGroupsForPhase(
       planContent
     );
 
+    // Load metrics from SUMMARY file (only for completed plans)
+    const metrics = completed
+      ? await loadPlanMetrics(phaseDir, planId)
+      : undefined;
+
     wavePlans.push({
       planId,
       filename: planFile,
       wave,
       completed,
       summary,
+      metrics,
     });
   }
 
@@ -291,4 +297,39 @@ async function loadPlanSummary(
 
   // Final fallback: use filename
   return `${planId}-PLAN.md`;
+}
+
+/**
+ * Loads plan metrics from SUMMARY.md frontmatter.
+ * Returns undefined if SUMMARY doesn't exist or has no metrics.
+ */
+async function loadPlanMetrics(
+  phaseDir: string,
+  planId: string
+): Promise<PlanMetrics | undefined> {
+  const summaryPath = join(phaseDir, `${planId}-SUMMARY.md`);
+  const summaryContent = await readFileSafe(summaryPath);
+
+  if (!summaryContent) {
+    return undefined;
+  }
+
+  const frontmatter = extractFrontmatter(summaryContent);
+  if (!frontmatter || !frontmatter.metrics) {
+    return undefined;
+  }
+
+  const metrics = frontmatter.metrics as Record<string, any>;
+
+  return {
+    duration: typeof metrics.duration === 'number' ? metrics.duration : undefined,
+    tasks_completed: typeof metrics.tasks_completed === 'number' ? metrics.tasks_completed : undefined,
+    tasks_planned: typeof metrics.tasks_planned === 'number' ? metrics.tasks_planned : undefined,
+    commits: typeof metrics.commits === 'number' ? metrics.commits : undefined,
+    files_created: typeof metrics.files_created === 'number' ? metrics.files_created : undefined,
+    files_modified: typeof metrics.files_modified === 'number' ? metrics.files_modified : undefined,
+    tests_added: typeof metrics.tests_added === 'number' ? metrics.tests_added : undefined,
+    lines_added: typeof metrics.lines_added === 'number' ? metrics.lines_added : undefined,
+    completed_date: typeof metrics.completed_date === 'string' ? metrics.completed_date : undefined,
+  };
 }

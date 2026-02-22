@@ -71,7 +71,7 @@ describe('renderDashboard', () => {
       roadmap: {
         phases: [
           { number: 1, name: 'Phase 1', goal: '', completed: true, dependsOn: '', requirements: [], plansTotal: 0, plansComplete: 0, plans: [] },
-          { number: 2, name: 'Phase 2', goal: '', completed: false, dependsOn: '', requirements: [], plansTotal: 0, plansComplete: 0, plans: [] },
+          { number: 2, name: 'Phase 2', goal: '', completed: false, dependsOn: '', requirements: [], plansTotal: 4, plansComplete: 2, plans: [] },
           { number: 3, name: 'Phase 3', goal: '', completed: false, dependsOn: '', requirements: [], plansTotal: 0, plansComplete: 0, plans: [] },
           { number: 4, name: 'Phase 4', goal: '', completed: false, dependsOn: '', requirements: [], plansTotal: 0, plansComplete: 0, plans: [] },
         ],

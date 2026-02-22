@@ -3,7 +3,7 @@
  * Pure function that renders dashboard with visual selection indicators.
  */
 
-import type { DashboardData, WaveGroup } from '../../dashboard/types.js';
+import type { DashboardData, WaveGroup, PlanMetrics } from '../../dashboard/types.js';
 import type { SelectionState } from '../types.js';
 import {
   bold,
@@ -24,6 +24,54 @@ export interface NavigableItem {
   readonly metadata?: {
     phaseNumber?: number;
     wave?: number;
+  };
+}
+
+/**
+ * Aggregates metrics from all completed plans in a phase.
+ * Returns totals for each metric type.
+ */
+function aggregatePhaseMetrics(waveGroups: readonly WaveGroup[]): PlanMetrics {
+  let totalDuration = 0;
+  let totalTasksCompleted = 0;
+  let totalTasksPlanned = 0;
+  let totalCommits = 0;
+  let totalFilesCreated = 0;
+  let totalFilesModified = 0;
+  let totalTestsAdded = 0;
+  let totalLinesAdded = 0;
+  let metricsCount = 0;
+
+  for (const waveGroup of waveGroups) {
+    for (const plan of waveGroup.plans) {
+      if (plan.metrics) {
+        metricsCount++;
+        totalDuration += plan.metrics.duration ?? 0;
+        totalTasksCompleted += plan.metrics.tasks_completed ?? 0;
+        totalTasksPlanned += plan.metrics.tasks_planned ?? 0;
+        totalCommits += plan.metrics.commits ?? 0;
+        totalFilesCreated += plan.metrics.files_created ?? 0;
+        totalFilesModified += plan.metrics.files_modified ?? 0;
+        totalTestsAdded += plan.metrics.tests_added ?? 0;
+        totalLinesAdded += plan.metrics.lines_added ?? 0;
+      }
+    }
+  }
+
+  // Return undefined for all if no metrics found
+  if (metricsCount === 0) {
+    return {};
+  }
+
+  return {
+    duration: totalDuration || undefined,
+    tasks_completed: totalTasksCompleted || undefined,
+    tasks_planned: totalTasksPlanned || undefined,
+    commits: totalCommits || undefined,
+    files_created: totalFilesCreated || undefined,
+    files_modified: totalFilesModified || undefined,
+    tests_added: totalTestsAdded || undefined,
+    lines_added: totalLinesAdded || undefined,
   };
 }
 
@@ -433,11 +481,58 @@ export function renderPhaseDetailView(
   );
   sections.push('');
 
+  // Metrics section (if available)
+  const waveGroups = data.phaseWaves.get(phaseNumber);
+  if (waveGroups && waveGroups.length > 0) {
+    const metrics = aggregatePhaseMetrics(waveGroups);
+    const hasMetrics = Object.keys(metrics).length > 0;
+
+    if (hasMetrics) {
+      sections.push(sectionHeader('Metrics'));
+      sections.push('');
+
+      const metricLines: string[] = [];
+
+      if (metrics.duration !== undefined) {
+        const hours = Math.floor(metrics.duration / 60);
+        const mins = metrics.duration % 60;
+        const timeStr = hours > 0 ? `${hours}h ${mins}m` : `${mins}m`;
+        metricLines.push(`  Duration:        ${cyan(timeStr)}`);
+      }
+
+      if (metrics.tasks_completed !== undefined) {
+        const taskStr = metrics.tasks_planned !== undefined
+          ? `${metrics.tasks_completed}/${metrics.tasks_planned}`
+          : metrics.tasks_completed.toString();
+        metricLines.push(`  Tasks:           ${cyan(taskStr)}`);
+      }
+
+      if (metrics.commits !== undefined) {
+        metricLines.push(`  Commits:         ${cyan(metrics.commits.toString())}`);
+      }
+
+      if (metrics.files_created !== undefined || metrics.files_modified !== undefined) {
+        const created = metrics.files_created ?? 0;
+        const modified = metrics.files_modified ?? 0;
+        metricLines.push(`  Files:           ${cyan(`${created}`)} created, ${cyan(`${modified}`)} modified`);
+      }
+
+      if (metrics.tests_added !== undefined) {
+        metricLines.push(`  Tests added:     ${cyan(metrics.tests_added.toString())}`);
+      }
+
+      if (metrics.lines_added !== undefined) {
+        metricLines.push(`  Lines added:     ${cyan(`~${metrics.lines_added}`)}`);
+      }
+
+      sections.push(...metricLines);
+      sections.push('');
+    }
+  }
+
   // Plans section (grouped by wave)
   sections.push(sectionHeader('Plans'));
   sections.push('');
-
-  const waveGroups = data.phaseWaves.get(phaseNumber);
 
   if (!waveGroups || waveGroups.length === 0) {
     sections.push(`  ${dim('No plans found for this phase')}`);
