@@ -97,9 +97,14 @@ function renderProgress(data: DashboardData): string {
     `  Phases:        ${green(completedPhases.toString())}/${dim(data.state.totalPhases.toString())} complete`
   );
 
-  // Plans (current phase)
+  // Plans (current phase) - get accurate count from roadmap
+  const currentPhaseData = data.roadmap.phases.find(
+    (p) => p.number === data.state.currentPhase
+  );
+  const currentPhasePlansComplete = currentPhaseData?.plansComplete ?? 0;
+  const currentPhasePlansTotal = currentPhaseData?.plansTotal ?? 0;
   lines.push(
-    `  Plans:         ${green(data.state.plansComplete.toString())}/${dim(data.state.totalPlans.toString())} complete (current phase)`
+    `  Plans:         ${green(currentPhasePlansComplete.toString())}/${dim(currentPhasePlansTotal.toString())} complete (current phase)`
   );
 
   // Requirements
