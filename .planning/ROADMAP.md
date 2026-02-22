@@ -27,10 +27,10 @@ Decimal phases appear between their surrounding integers in numeric order.
   1. User can install gsd-dash globally or locally
   2. User can run `gsd-dash` command from any terminal
   3. Command outputs basic "dashboard starting" message
-**Plans**: TBD
+**Plans:** 1 plan
 
 Plans:
-- [ ] 01-01: TBD during planning
+- [ ] 01-01-PLAN.md — Scaffold Node.js project and create working CLI command
 
 ### Phase 2: File Parsing Engine
 **Goal**: Dashboard can read and extract data from all .planning files
@@ -79,11 +79,11 @@ Plans:
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 → 2 → 3 → 4
+Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Project Setup | 0/0 | Not started | - |
+| 1. Project Setup | 0/1 | Not started | - |
 | 2. File Parsing Engine | 0/0 | Not started | - |
 | 3. Dashboard Display | 0/0 | Not started | - |
 | 4. Live Updates | 0/0 | Not started | - |
