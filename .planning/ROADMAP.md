@@ -3,6 +3,7 @@
 ## Milestones
 
 - ✅ **v1.0 MVP** — Phases 1-4 (shipped 2026-02-22)
+- 🚧 **v1.1 Enhanced Detail Views** — Phases 5-7 (in progress)
 
 ## Phases
 
@@ -29,6 +30,75 @@ See: `.planning/milestones/v1.0-ROADMAP.md` for full details
 
 ---
 
+### 🚧 v1.1 Enhanced Detail Views (In Progress)
+
+**Milestone Goal:** Add interactive TUI navigation with drill-down views for plans, dependencies, and enhanced wave displays—keyboard-driven like lazygit/k9s.
+
+#### Phase 5: Interactive TUI Infrastructure
+
+**Goal:** Build keyboard-driven navigation foundation enabling interactive drill-down and view management
+
+**Depends on:** Phase 4 (v1.0 complete)
+
+**Requirements:** NAV-01, NAV-02, NAV-03, NAV-06
+
+**Success Criteria** (what must be TRUE):
+  1. User can navigate between items using arrow keys or hjkl keys
+  2. User can drill down into detail views by pressing enter
+  3. User can navigate back up hierarchy by pressing escape or q
+  4. Dashboard responds to keyboard input in real-time without lag
+  5. View stack maintains navigation history for proper back navigation
+  6. TUI mode preserves auto-refresh capability for file changes
+
+**Plans:** TBD
+
+Plans:
+- [ ] 05-01: TBD during planning
+
+#### Phase 6: Plan Detail Views
+
+**Goal:** Enable interactive drill-down into plans with summary content, dependencies, and filtering
+
+**Depends on:** Phase 5 (TUI infrastructure)
+
+**Requirements:** DETAIL-01, DETAIL-02, DETAIL-03, DETAIL-04, DETAIL-05, DETAIL-06, NAV-04, NAV-05
+
+**Success Criteria** (what must be TRUE):
+  1. User can drill down into individual plans to view summary content inline
+  2. User can view plan summary content showing accomplishments, decisions, and issues
+  3. User can view plan dependency relationships (requires/provides) as tree structure
+  4. User can progressively expand/collapse detail levels
+  5. User can filter plans by completion status (completed/incomplete) interactively
+  6. User can filter plans by phase interactively
+  7. All detail views use ANSI formatting consistent with main dashboard
+
+**Plans:** TBD
+
+Plans:
+- [ ] 06-01: TBD during planning
+
+#### Phase 7: Wave Enhancements
+
+**Goal:** Display enhanced wave information with goals, dependencies, and status indicators
+
+**Depends on:** Phase 5 (TUI infrastructure), Phase 6 (detail view patterns)
+
+**Requirements:** WAVE-01, WAVE-02, WAVE-03, WAVE-04
+
+**Success Criteria** (what must be TRUE):
+  1. User can view wave status summary with completion indicators
+  2. User can view wave goals and objectives inline with wave listings
+  3. User can view wave dependencies and blocking relationships
+  4. User can see which plans belong to each wave
+  5. Wave displays integrate with interactive navigation (navigable items)
+
+**Plans:** TBD
+
+Plans:
+- [ ] 07-01: TBD during planning
+
+---
+
 ## Progress
 
 | Phase | Milestone | Plans Complete | Status | Completed |
@@ -37,7 +107,10 @@ See: `.planning/milestones/v1.0-ROADMAP.md` for full details
 | 2. File Parsing Engine | v1.0 | 3/3 | ✓ Complete | 2026-02-22 |
 | 3. Dashboard Display | v1.0 | 3/3 | ✓ Complete | 2026-02-22 |
 | 4. Live Updates | v1.0 | 2/2 | ✓ Complete | 2026-02-22 |
+| 5. Interactive TUI Infrastructure | v1.1 | 0/? | Not started | - |
+| 6. Plan Detail Views | v1.1 | 0/? | Not started | - |
+| 7. Wave Enhancements | v1.1 | 0/? | Not started | - |
 
 ---
 *Roadmap created: 2026-02-22*
-*Last updated: 2026-02-22 (v1.0 MVP shipped)*
+*Last updated: 2026-02-22 (v1.1 roadmap revised for interactive TUI)*

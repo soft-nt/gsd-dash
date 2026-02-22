@@ -23,11 +23,14 @@ Requirements for v1.1 Enhanced Detail Views milestone. Each maps to roadmap phas
 - [ ] **WAVE-03**: User can view wave dependencies and blocking relationships
 - [ ] **WAVE-04**: User can see which plans belong to each wave
 
-### Detail Views - Navigation & Filtering
+### Interactive Navigation
 
-- [ ] **NAV-01**: User can filter plans by completion status (completed/incomplete)
-- [ ] **NAV-02**: User can filter plans by phase
-- [ ] **NAV-03**: User can access plan details via CLI command (e.g., gsd-dash detail <plan-id>)
+- [ ] **NAV-01**: User can navigate between items using keyboard (arrow keys/hjkl)
+- [ ] **NAV-02**: User can drill down into plan details by pressing enter
+- [ ] **NAV-03**: User can go back up hierarchy by pressing escape/q
+- [ ] **NAV-04**: User can filter plans by completion status (completed/incomplete) interactively
+- [ ] **NAV-05**: User can filter plans by phase interactively
+- [ ] **NAV-06**: Dashboard supports interactive TUI mode (not just read-only display)
 
 ## v2 Requirements
 
@@ -61,9 +64,8 @@ Deferred to future release. Tracked but not in current roadmap.
 
 ### User Experience
 
-- **UX-01**: Interactive TUI navigation (instead of command-based)
-- **UX-02**: Custom retention policy configuration
-- **UX-03**: Inline trend display in main dashboard view
+- **UX-01**: Custom retention policy configuration
+- **UX-02**: Inline trend display in main dashboard view
 
 ## Out of Scope
 
@@ -81,13 +83,28 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| TBD | TBD | Pending |
+| NAV-01 | Phase 5 | Pending |
+| NAV-02 | Phase 5 | Pending |
+| NAV-03 | Phase 5 | Pending |
+| NAV-06 | Phase 5 | Pending |
+| DETAIL-01 | Phase 6 | Pending |
+| DETAIL-02 | Phase 6 | Pending |
+| DETAIL-03 | Phase 6 | Pending |
+| DETAIL-04 | Phase 6 | Pending |
+| DETAIL-05 | Phase 6 | Pending |
+| DETAIL-06 | Phase 6 | Pending |
+| NAV-04 | Phase 6 | Pending |
+| NAV-05 | Phase 6 | Pending |
+| WAVE-01 | Phase 7 | Pending |
+| WAVE-02 | Phase 7 | Pending |
+| WAVE-03 | Phase 7 | Pending |
+| WAVE-04 | Phase 7 | Pending |
 
 **Coverage:**
-- v1.1 requirements: 13 total
-- Mapped to phases: 0 (awaiting roadmap)
-- Unmapped: 13 ⚠️
+- v1.1 requirements: 16 total
+- Mapped to phases: 16/16 ✓
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-02-22*
-*Last updated: 2026-02-22 after initial definition*
+*Last updated: 2026-02-22 (v1.1 traceability complete - 100% coverage)*
