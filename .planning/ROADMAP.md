@@ -81,10 +81,12 @@ Plans:
   5. Code reduction: fewer lines, less duplicate logic
   6. Dashboard remains single source of truth with GSD
 
-**Plans:** TBD
+**Plans:** 3 plans
 
 Plans:
-- [ ] TBD (run /gsd:plan-phase 6 to break down)
+- [ ] 06-01-PLAN.md — TDD: gsd-tools.js shell client with TypeScript types
+- [ ] 06-02-PLAN.md — TDD: Data adapter transforming gsd-tools.js output to DashboardData
+- [ ] 06-03-PLAN.md — Replace custom parsers with gsd-tools adapter and clean up
 
 ---
 
@@ -97,8 +99,8 @@ Plans:
 | 3. Dashboard Display | v1.0 | 3/3 | ✓ Complete | 2026-02-22 |
 | 4. Live Updates | v1.0 | 2/2 | ✓ Complete | 2026-02-22 |
 | 5. Interactive TUI Infrastructure | v1.1 | 4/4 | ✓ Complete | 2026-02-22 |
-| 6. Replace custom parsers with gsd-tools.js | v1.2 | 0/? | Not started | - |
+| 6. Replace custom parsers with gsd-tools.js | v1.2 | 0/3 | Not started | - |
 
 ---
 *Roadmap created: 2026-02-22*
-*Last updated: 2026-02-22 (Phase 6 added for v1.2)*
+*Last updated: 2026-02-22 (Phase 6 plans created)*
