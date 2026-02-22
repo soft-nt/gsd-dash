@@ -1,0 +1,186 @@
+import { readFile, readdir } from 'node:fs/promises';
+import { join } from 'node:path';
+import type { DashboardData, WaveGroup, WavePlan } from './types.js';
+import {
+  parseState,
+  parseRequirements,
+  parseRoadmap,
+  scanPhases,
+  type ProjectState,
+  type RoadmapData,
+  type RequirementsSummary,
+  type PhaseScanResult,
+} from '../parsers/index.js';
+
+/**
+ * Loads all .planning files and returns a unified DashboardData object.
+ * @param planningDir - Path to the .planning directory
+ * @returns Promise resolving to DashboardData with all parsed content
+ */
+export async function loadDashboardData(planningDir: string): Promise<DashboardData> {
+  // Read all core .planning files
+  const stateContent = await readFileSafe(join(planningDir, 'STATE.md'));
+  const roadmapContent = await readFileSafe(join(planningDir, 'ROADMAP.md'));
+  const requirementsContent = await readFileSafe(join(planningDir, 'REQUIREMENTS.md'));
+
+  // Parse all content
+  const state = parseState(stateContent);
+  const roadmap = parseRoadmap(roadmapContent);
+  const requirements = parseRequirements(requirementsContent);
+  const phaseScans = await scanPhases(planningDir);
+
+  // Build wave groupings for the current phase
+  const currentPhaseWaves = await buildWaveGroups(
+    planningDir,
+    phaseScans,
+    state,
+    roadmap
+  );
+
+  return {
+    state,
+    roadmap,
+    requirements,
+    phaseScans,
+    currentPhaseWaves,
+  };
+}
+
+/**
+ * Safely reads a file, returning empty string if it doesn't exist.
+ */
+async function readFileSafe(filePath: string): Promise<string> {
+  try {
+    return await readFile(filePath, 'utf-8');
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * Builds wave groupings for the current phase.
+ * Extracts wave numbers from plan frontmatter and groups plans by wave.
+ */
+async function buildWaveGroups(
+  planningDir: string,
+  phaseScans: readonly PhaseScanResult[],
+  state: ProjectState,
+  roadmap: RoadmapData
+): Promise<WaveGroup[]> {
+  // Find the current phase scan result
+  const currentPhaseNumber = state.currentPhase.toString().padStart(2, '0');
+  const currentPhaseScan = phaseScans.find(
+    (scan) => scan.phaseNumber === currentPhaseNumber
+  );
+
+  if (!currentPhaseScan || currentPhaseScan.planFiles.length === 0) {
+    return [];
+  }
+
+  // Build WavePlan objects for each plan file
+  const wavePlans: WavePlan[] = [];
+  const phasesDir = join(planningDir, 'phases');
+  const phaseDir = join(
+    phasesDir,
+    `${currentPhaseScan.phaseNumber}-${currentPhaseScan.phaseName}`
+  );
+
+  for (const planFile of currentPhaseScan.planFiles) {
+    const planPath = join(phaseDir, planFile);
+    const planContent = await readFileSafe(planPath);
+
+    // Extract wave number from frontmatter
+    const wave = extractWaveNumber(planContent);
+
+    // Extract plan ID from filename (e.g., "01-02-PLAN.md" -> "01-02")
+    const planId = planFile.replace('-PLAN.md', '');
+
+    // Determine if plan is completed
+    const completed = isPlanCompleted(
+      planId,
+      currentPhaseNumber,
+      roadmap,
+      currentPhaseScan.summaryFiles
+    );
+
+    wavePlans.push({
+      planId,
+      filename: planFile,
+      wave,
+      completed,
+    });
+  }
+
+  // Group plans by wave number
+  const waveMap = new Map<number, WavePlan[]>();
+  for (const plan of wavePlans) {
+    const existing = waveMap.get(plan.wave) || [];
+    existing.push(plan);
+    waveMap.set(plan.wave, existing);
+  }
+
+  // Convert to WaveGroup objects, sorted by wave number
+  const waveGroups: WaveGroup[] = [];
+  const sortedWaves = Array.from(waveMap.keys()).sort((a, b) => a - b);
+
+  for (const wave of sortedWaves) {
+    const plans = waveMap.get(wave)!;
+    const allComplete = plans.every((plan) => plan.completed);
+
+    waveGroups.push({
+      wave,
+      plans,
+      allComplete,
+    });
+  }
+
+  return waveGroups;
+}
+
+/**
+ * Extracts the wave number from plan frontmatter.
+ * Returns 1 if wave field is missing or frontmatter is invalid.
+ */
+function extractWaveNumber(planContent: string): number {
+  // Find frontmatter section (between --- delimiters)
+  const frontmatterMatch = planContent.match(/^---\n([\s\S]*?)\n---/);
+  if (!frontmatterMatch) {
+    return 1; // Default to wave 1
+  }
+
+  const frontmatter = frontmatterMatch[1];
+
+  // Extract wave field
+  const waveMatch = frontmatter.match(/^wave:\s*(\d+)/m);
+  if (!waveMatch) {
+    return 1; // Default to wave 1
+  }
+
+  return parseInt(waveMatch[1], 10);
+}
+
+/**
+ * Determines if a plan is completed by checking:
+ * 1. If it's marked as completed in the roadmap
+ * 2. If a corresponding SUMMARY file exists
+ */
+function isPlanCompleted(
+  planId: string,
+  currentPhaseNumber: string,
+  roadmap: RoadmapData,
+  summaryFiles: readonly string[]
+): boolean {
+  // Check roadmap
+  const phaseNumber = parseInt(currentPhaseNumber, 10);
+  const phase = roadmap.phases.find((p) => p.number === phaseNumber);
+  if (phase) {
+    const plan = phase.plans.find((p) => p.id === planId);
+    if (plan?.completed) {
+      return true;
+    }
+  }
+
+  // Check for summary file (e.g., "01-02-SUMMARY.md")
+  const summaryFilename = `${planId}-SUMMARY.md`;
+  return summaryFiles.includes(summaryFilename);
+}

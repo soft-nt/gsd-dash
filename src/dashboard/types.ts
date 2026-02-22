@@ -1,0 +1,24 @@
+import type { ProjectState, RoadmapData, RequirementsSummary, PhaseScanResult } from '../parsers/index.js';
+
+/** A single plan with its wave assignment and completion status */
+export interface WavePlan {
+  readonly planId: string;       // e.g. "03-01"
+  readonly filename: string;     // e.g. "03-01-PLAN.md"
+  readonly wave: number;         // wave number from frontmatter (default 1 if not found)
+  readonly completed: boolean;   // from roadmap plan entry or summary file existence
+}
+
+/** A group of plans sharing the same wave number */
+export interface WaveGroup {
+  readonly wave: number;
+  readonly plans: readonly WavePlan[];
+  readonly allComplete: boolean;  // true if every plan in wave is completed
+}
+
+export interface DashboardData {
+  readonly state: ProjectState;
+  readonly roadmap: RoadmapData;
+  readonly requirements: RequirementsSummary;
+  readonly phaseScans: readonly PhaseScanResult[];
+  readonly currentPhaseWaves: readonly WaveGroup[];  // wave groupings for the current phase
+}

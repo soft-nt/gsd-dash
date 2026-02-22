@@ -1,15 +1,21 @@
 # GSD Dashboard
 
-## Current Milestone: v1.0 Full Dashboard
+## Current State
 
-**Goal:** Ship a complete terminal dashboard that provides instant GSD project awareness
+**Version:** v1.0 MVP (shipped 2026-02-22)
 
-**Target features:**
-- Read and parse all .planning files
-- Display current phase, next action, and progress statistics
-- Visual progress bars and formatted terminal output
-- Auto-refresh when .planning files change
-- Simple command to start (`gsd-dash`)
+**What's Shipped:**
+- Complete terminal dashboard with live auto-refresh
+- File parsing for STATE.md, REQUIREMENTS.md, ROADMAP.md, and phase directories
+- ANSI-formatted terminal output with progress bars and section-based layout
+- Watch mode as default, `--once` flag for single-shot output
+- 3,165 LOC TypeScript, 79 tests passing
+
+**Tech Stack:**
+- Node.js with TypeScript compilation
+- Native `fs.watch()` for file monitoring
+- Built-in `node:test` test runner
+- ANSI escape codes for terminal formatting
 
 ## What This Is
 
@@ -23,20 +29,20 @@ Developers can instantly see where they are in their GSD project, what to do nex
 
 ### Validated
 
-(None yet — ship to validate)
+- ✓ Read and parse .planning folder files (STATE.md, ROADMAP.md, etc.) — v1.0
+- ✓ Display current phase name and goal prominently — v1.0
+- ✓ Show next action/command to run — v1.0
+- ✓ Display progress statistics (phases complete, requirements done, etc.) — v1.0
+- ✓ Render visual progress bar showing position in overall roadmap — v1.0
+- ✓ List remaining phases with their goals — v1.0
+- ✓ Show remaining waves within current phase — v1.0
+- ✓ Auto-refresh display when .planning files change — v1.0
+- ✓ Use formatted terminal output with markdown rendering — v1.0 (ANSI codes)
+- ✓ Simple command to start dashboard (`gsd-dash`) — v1.0
 
 ### Active
 
-- [ ] Read and parse .planning folder files (STATE.md, ROADMAP.md, etc.)
-- [ ] Display current phase name and goal prominently
-- [ ] Show next action/command to run
-- [ ] Display progress statistics (phases complete, requirements done, etc.)
-- [ ] Render visual progress bar showing position in overall roadmap
-- [ ] List remaining phases with their goals
-- [ ] Show remaining waves within current phase
-- [ ] Auto-refresh display when .planning files change
-- [ ] Use formatted terminal output with markdown rendering (like Claude Code CLI)
-- [ ] Simple command to start dashboard (e.g., `gsd-dash` or similar)
+(Next milestone will define new requirements)
 
 ### Out of Scope
 
@@ -55,6 +61,8 @@ The GSD workflow uses phases, waves (execution units within phases), plans, and 
 - What's next? (next command or action)
 - How much remains? (phases and waves ahead)
 
+**v1.0 Shipped:** Complete terminal dashboard with live auto-refresh capabilities. Built in 1 day with 4 phases, 9 plans, 79 tests. Zero external runtime dependencies (Node.js built-ins only). Successfully tested on the gsd-dash project itself during development.
+
 ## Constraints
 
 - **Interface**: Terminal output only — no GUI, no web server
@@ -66,9 +74,12 @@ The GSD workflow uses phases, waves (execution units within phases), plans, and 
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Terminal-only interface | Keep it lightweight and accessible, no Electron/browser overhead | — Pending |
-| Auto-refresh with file watching | Users want persistent view that updates as work progresses | — Pending |
-| Phase and wave focus | Users want enough detail to stay aware without task-level noise | — Pending |
+| Terminal-only interface | Keep it lightweight and accessible, no Electron/browser overhead | ✓ Good — 3.2K LOC, simple CLI |
+| Auto-refresh with file watching | Users want persistent view that updates as work progresses | ✓ Good — fs.watch() with 300ms debounce |
+| Phase and wave focus | Users want enough detail to stay aware without task-level noise | ✓ Good — Section-based rendering scales well |
+| Use Node.js built-in test runner | Avoid external dependencies, leverage platform | ✓ Good — 79 tests, zero test deps |
+| TDD with RED-GREEN-REFACTOR | Ensure quality and prevent regressions | ✓ Good — All features test-first |
+| ANSI escape codes for formatting | Match Claude Code CLI rendering style | ✓ Good — Colors, bold, dim working well |
 
 ---
-*Last updated: 2026-02-22 after milestone v1.0 start*
+*Last updated: 2026-02-22 after v1.0 MVP milestone completion*

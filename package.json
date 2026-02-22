@@ -1,0 +1,28 @@
+{
+  "name": "gsd-dash",
+  "version": "0.1.0",
+  "description": "Terminal dashboard for GSD projects",
+  "main": "dist/index.js",
+  "type": "module",
+  "bin": {
+    "gsd-dash": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "start": "node dist/index.js",
+    "test": "tsc && node --test dist/__tests__/ dist/parsers/__tests__/ dist/dashboard/__tests__/"
+  },
+  "keywords": [
+    "gsd",
+    "dashboard",
+    "cli",
+    "terminal"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^25.3.0",
+    "typescript": "^5.9.3"
+  }
+}

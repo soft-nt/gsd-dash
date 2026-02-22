@@ -1,0 +1,185 @@
+import type { RoadmapData, PhaseInfo, PlanEntry } from './types.js';
+
+/**
+ * Parse ROADMAP.md content into structured RoadmapData.
+ * @param content - The raw ROADMAP.md file content
+ * @returns Structured roadmap data with phases, plans, and completion status
+ */
+export function parseRoadmap(content: string): RoadmapData {
+  const overview = extractOverview(content);
+  const phaseCompletionMap = extractPhaseCompletionFromChecklist(content);
+  const phases = extractPhaseDetails(content, phaseCompletionMap);
+
+  return {
+    overview,
+    phases,
+  };
+}
+
+/**
+ * Extract overview text between ## Overview and next ## heading.
+ */
+function extractOverview(content: string): string {
+  const overviewMatch = content.match(/## Overview\s*\n\n([\s\S]*?)(?=\n##|$)/);
+  if (!overviewMatch) return '';
+
+  return overviewMatch[1].trim();
+}
+
+/**
+ * Extract phase completion status and basic info from the checklist section.
+ * Returns a Map of phase number -> {completed, name}.
+ */
+function extractPhaseCompletionFromChecklist(content: string): Map<number, { completed: boolean; name: string }> {
+  const map = new Map<number, { completed: boolean; name: string }>();
+  const checklistRegex = /- \[([ x])\] \*\*Phase (\d+): ([^*]+)\*\*/g;
+
+  let match;
+  while ((match = checklistRegex.exec(content)) !== null) {
+    const completed = match[1] === 'x';
+    const phaseNumber = parseInt(match[2], 10);
+    const phaseName = match[3].trim();
+    map.set(phaseNumber, { completed, name: phaseName });
+  }
+
+  return map;
+}
+
+/**
+ * Extract detailed phase information from Phase Details section.
+ * If no details found for a phase in checklist, create minimal phase entry.
+ */
+function extractPhaseDetails(
+  content: string,
+  checklistMap: Map<number, { completed: boolean; name: string }>
+): readonly PhaseInfo[] {
+  const phases: PhaseInfo[] = [];
+  const detailsMap = new Map<number, PhaseInfo>();
+
+  // First, extract detailed phase sections
+  const phaseDetailRegex = /### Phase (\d+): ([^\n]+)\n([\s\S]*?)(?=\n### Phase |\n## |$)/g;
+
+  let match;
+  while ((match = phaseDetailRegex.exec(content)) !== null) {
+    const phaseNumber = parseInt(match[1], 10);
+    const phaseName = match[2].trim();
+    const phaseContent = match[3];
+
+    const plans = extractPlans(phaseContent);
+    const plansComplete = plans.filter(p => p.completed).length;
+    const checklistInfo = checklistMap.get(phaseNumber);
+
+    const phase: PhaseInfo = {
+      number: phaseNumber,
+      name: phaseName,
+      goal: extractGoal(phaseContent),
+      completed: checklistInfo?.completed ?? false,
+      dependsOn: extractDependsOn(phaseContent),
+      requirements: extractRequirements(phaseContent),
+      plansTotal: extractPlansTotal(phaseContent),
+      plans,
+      plansComplete,
+    };
+
+    detailsMap.set(phaseNumber, phase);
+  }
+
+  // Now merge with checklist - if a phase is in checklist but not in details, create minimal entry
+  for (const [phaseNumber, checklistInfo] of checklistMap.entries()) {
+    if (detailsMap.has(phaseNumber)) {
+      phases.push(detailsMap.get(phaseNumber)!);
+    } else {
+      // Create minimal phase from checklist
+      phases.push({
+        number: phaseNumber,
+        name: checklistInfo.name,
+        goal: '',
+        completed: checklistInfo.completed,
+        dependsOn: '',
+        requirements: [],
+        plansTotal: 0,
+        plans: [],
+        plansComplete: 0,
+      });
+    }
+  }
+
+  // Sort by phase number
+  phases.sort((a, b) => a.number - b.number);
+
+  return phases;
+}
+
+/**
+ * Extract goal text from a phase section.
+ */
+function extractGoal(phaseContent: string): string {
+  const goalMatch = phaseContent.match(/\*\*Goal\*\*:\s*(.+?)(?=\n|$)/);
+  return goalMatch ? goalMatch[1].trim() : '';
+}
+
+/**
+ * Extract depends on text from a phase section.
+ */
+function extractDependsOn(phaseContent: string): string {
+  const dependsMatch = phaseContent.match(/\*\*Depends on\*\*:\s*(.+?)(?=\n|$)/);
+  return dependsMatch ? dependsMatch[1].trim() : '';
+}
+
+/**
+ * Extract requirements from a phase section.
+ */
+function extractRequirements(phaseContent: string): readonly string[] {
+  const reqMatch = phaseContent.match(/\*\*Requirements\*\*:\s*(.+?)(?=\n|$)/);
+  if (!reqMatch) return [];
+
+  const reqText = reqMatch[1].trim();
+  return reqText.split(/,\s*/).map(r => r.trim()).filter(r => r.length > 0);
+}
+
+/**
+ * Extract total plans count from a phase section.
+ */
+function extractPlansTotal(phaseContent: string): number {
+  const plansMatch = phaseContent.match(/\*\*Plans\*\*:?\s*(.+?)(?=\n|$)/i);
+  if (!plansMatch) return 0;
+
+  const plansText = plansMatch[1].trim();
+
+  // Check for "TBD" or similar
+  if (/tbd/i.test(plansText)) return 0;
+
+  // Extract number
+  const numberMatch = plansText.match(/(\d+)/);
+  return numberMatch ? parseInt(numberMatch[1], 10) : 0;
+}
+
+/**
+ * Extract plan entries from a phase section.
+ */
+function extractPlans(phaseContent: string): readonly PlanEntry[] {
+  const plans: PlanEntry[] = [];
+
+  // Find the Plans: section and extract plan entries
+  const plansSectionMatch = phaseContent.match(/Plans:\s*\n([\s\S]*?)(?=\n###|\n##|$)/);
+  if (!plansSectionMatch) return plans;
+
+  const plansSection = plansSectionMatch[1];
+  const planRegex = /- \[([ x])\] (\d+-\d+)(?:-PLAN\.md)?\s*[—\-]\s*(.+?)(?=\n|$)/g;
+
+  let match;
+  while ((match = planRegex.exec(plansSection)) !== null) {
+    const completed = match[1] === 'x';
+    const planId = match[2];
+    const description = match[3].trim();
+
+    plans.push({
+      id: planId,
+      filename: `${planId}-PLAN.md`,
+      description,
+      completed,
+    });
+  }
+
+  return plans;
+}
