@@ -11,10 +11,10 @@ See: .planning/PROJECT.md (updated 2026-02-22)
 ## Current Position
 
 Phase: 5 of 7 (Interactive TUI Infrastructure)
-Plan: 0 of ? in current phase
+Plan: 1 of 3 in current phase
 Milestone: v1.1 Enhanced Detail Views
-Status: Ready to plan
-Last activity: 2026-02-22 — v1.1 roadmap revised for interactive TUI navigation
+Status: In progress
+Last activity: 2026-02-22 — Completed plan 05-01 (TUI View Stack and Selection State)
 
 Progress: [████░░░░░░] 57% (4 of 7 phases complete)
 
@@ -27,8 +27,10 @@ Progress: [████░░░░░░] 57% (4 of 7 phases complete)
 - Milestone duration: 1 day
 
 **v1.1 Milestone (Current):**
-- Total plans completed: 0
-- Plans remaining: TBD (awaiting phase planning)
+- Total plans completed: 1
+- Plans remaining: 2 in Phase 5 + additional phases
+- Average duration: 4.4 min
+- Last plan: 05-01 (264 seconds, 5 tasks, 28 tests added)
 
 *Will be updated after each v1.1 plan completion*
 
@@ -47,8 +49,10 @@ Recent decisions affecting current work:
 - Use Node.js built-in test runner: Zero test dependencies (node:test)
 - Section-based rendering architecture: Clean separation and testability
 
-**v1.1 decision:**
+**v1.1 decisions:**
 - Interactive TUI navigation (like lazygit/k9s): User explicitly wants keyboard-driven drill-down, not separate CLI commands
+- Pure functions with immutable state for TUI: Zero side effects, trivially testable (05-01)
+- Empty list selection uses index -1: Clear "no selection" indicator (05-01)
 
 ### Pending Todos
 
@@ -69,6 +73,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-02-22 (v1.1 milestone start)
-Stopped at: Roadmap revised for v1.1 with interactive TUI phases 5-7, all 16 requirements mapped
-Resume with: `/gsd:plan-phase 5` to begin Interactive TUI Infrastructure
+Last session: 2026-02-22 (Phase 5 execution)
+Stopped at: Completed 05-01-PLAN.md (TUI View Stack and Selection State)
+Resume with: `/gsd:execute-phase 5` to continue with plan 05-02
