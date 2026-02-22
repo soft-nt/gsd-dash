@@ -58,9 +58,7 @@ Recent decisions affecting current work:
 
 ### Pending Todos
 
-1. **Create README.md with project overview and usage instructions** (docs)
-   - File: 2026-02-22-create-the-readme-md-file-that-explains-what-the-project-is-about-and-how-to-run-it.md
-   - Created: 2026-02-22
+None yet.
 
 ### Roadmap Evolution
 
