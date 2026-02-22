@@ -57,7 +57,8 @@ function extractPhaseDetails(
   const detailsMap = new Map<number, PhaseInfo>();
 
   // First, extract detailed phase sections
-  const phaseDetailRegex = /### Phase (\d+): ([^\n]+)\n([\s\S]*?)(?=\n### Phase |\n## |$)/g;
+  // Support both ### (h3) and #### (h4) headings for flexibility
+  const phaseDetailRegex = /####? Phase (\d+): ([^\n]+)\n([\s\S]*?)(?=\n####? Phase |\n## |$)/g;
 
   let match;
   while ((match = phaseDetailRegex.exec(content)) !== null) {
@@ -84,11 +85,15 @@ function extractPhaseDetails(
     detailsMap.set(phaseNumber, phase);
   }
 
-  // Now merge with checklist - if a phase is in checklist but not in details, create minimal entry
+  // Merge checklist with details
+  // Priority: Include all phases from details map, then add any checklist-only phases
+  for (const [phaseNumber, phaseDetail] of detailsMap.entries()) {
+    phases.push(phaseDetail);
+  }
+
+  // Add checklist-only phases (phases in checklist but not in detail sections)
   for (const [phaseNumber, checklistInfo] of checklistMap.entries()) {
-    if (detailsMap.has(phaseNumber)) {
-      phases.push(detailsMap.get(phaseNumber)!);
-    } else {
+    if (!detailsMap.has(phaseNumber)) {
       // Create minimal phase from checklist
       phases.push({
         number: phaseNumber,

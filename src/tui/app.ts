@@ -9,7 +9,12 @@ import { createStack, push, pop } from './view-stack.js';
 import { createSelection, moveUp, moveDown } from './selection.js';
 import { setupInput, cleanupInput } from './input.js';
 import type { ViewStack, SelectionState, KeyAction, View } from './types.js';
-import { renderInteractiveDashboard, extractNavigableItems } from './views/dashboard-view.js';
+import {
+  renderInteractiveDashboard,
+  extractNavigableItems,
+  extractWaveItemsForPhase,
+  renderPhaseDetailView,
+} from './views/dashboard-view.js';
 import { dim } from '../dashboard/formatter.js';
 
 /**
@@ -28,11 +33,31 @@ export async function startInteractive(planningDir: string): Promise<void> {
   }
 
   // Extract navigable items to determine initial selection count
-  const navigableItems = extractNavigableItems(data);
+  let navigableItems = extractNavigableItems(data);
 
   // Initialize state
   let viewStack: ViewStack = createStack('dashboard');
   let selection: SelectionState = createSelection(navigableItems.length);
+
+  // Helper to get current navigable items based on view
+  const getCurrentNavigableItems = (): typeof navigableItems => {
+    const currentView = viewStack.current;
+    switch (currentView.type) {
+      case 'dashboard':
+        return extractNavigableItems(data);
+
+      case 'phase-detail': {
+        const phaseNumber = (currentView.data as { phaseNumber?: number })?.phaseNumber;
+        if (phaseNumber) {
+          return extractWaveItemsForPhase(data, phaseNumber);
+        }
+        return [];
+      }
+
+      default:
+        return [];
+    }
+  };
 
   // Render function: clears terminal and renders current view
   const render = () => {
@@ -47,10 +72,19 @@ export async function startInteractive(planningDir: string): Promise<void> {
         output = renderInteractiveDashboard(data, selection);
         break;
 
-      case 'phase-detail':
+      case 'phase-detail': {
+        const phaseNumber = (currentView.data as { phaseNumber?: number })?.phaseNumber;
+        if (phaseNumber) {
+          output = renderPhaseDetailView(data, phaseNumber, selection);
+        } else {
+          output = 'Invalid phase';
+        }
+        break;
+      }
+
       case 'plan-detail':
       case 'wave-detail':
-        // Placeholder for Phase 6 - detail views coming later
+        // Placeholder for Phase 6 - plan/wave detail views coming later
         const viewType = currentView.type.replace('-detail', '');
         const itemId = (currentView.data as { id?: string })?.id || 'unknown';
         output = renderPlaceholderDetail(viewType, itemId);
@@ -65,6 +99,9 @@ export async function startInteractive(planningDir: string): Promise<void> {
 
   // Action handler: processes keyboard actions and updates state
   const handleAction = (action: KeyAction) => {
+    // Update navigable items based on current view
+    navigableItems = getCurrentNavigableItems();
+
     switch (action) {
       case 'up':
         selection = moveUp(selection);
@@ -76,35 +113,56 @@ export async function startInteractive(planningDir: string): Promise<void> {
         render();
         break;
 
-      case 'enter':
-        // Get selected item and push detail view
+      case 'enter': {
+        // Get selected item and push appropriate detail view
         if (selection.selectedIndex >= 0 && selection.selectedIndex < navigableItems.length) {
           const selectedItem = navigableItems[selection.selectedIndex];
 
-          // Push plan detail view
-          const detailView: View = {
-            type: 'plan-detail',
-            data: { id: selectedItem.id },
-          };
+          let detailView: View;
+
+          if (selectedItem.type === 'phase') {
+            // Push phase detail view (shows waves)
+            detailView = {
+              type: 'phase-detail',
+              data: { phaseNumber: selectedItem.metadata?.phaseNumber },
+            };
+          } else if (selectedItem.type === 'wave') {
+            // Push wave detail view (placeholder for Phase 6)
+            detailView = {
+              type: 'wave-detail',
+              data: {
+                id: selectedItem.id,
+                phaseNumber: selectedItem.metadata?.phaseNumber,
+                wave: selectedItem.metadata?.wave,
+              },
+            };
+          } else {
+            // Push plan detail view (placeholder for Phase 6)
+            detailView = {
+              type: 'plan-detail',
+              data: { id: selectedItem.id },
+            };
+          }
 
           viewStack = push(viewStack, detailView);
 
-          // Reset selection for new view (detail views have no selectable items yet)
-          selection = createSelection(0);
+          // Update navigable items for the new view and reset selection
+          navigableItems = getCurrentNavigableItems();
+          selection = createSelection(navigableItems.length);
 
           render();
         }
         break;
+      }
 
       case 'back':
         // Pop view stack if not at root
         if (viewStack.history.length > 0) {
           viewStack = pop(viewStack);
 
-          // Restore selection for dashboard view
-          if (viewStack.current.type === 'dashboard') {
-            selection = createSelection(navigableItems.length);
-          }
+          // Update navigable items for the restored view and reset selection
+          navigableItems = getCurrentNavigableItems();
+          selection = createSelection(navigableItems.length);
 
           render();
         }

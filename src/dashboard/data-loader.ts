@@ -58,22 +58,27 @@ async function readFileSafe(filePath: string): Promise<string> {
 }
 
 /**
- * Builds wave groupings for the current phase.
+ * Builds wave groupings for a specific phase.
  * Extracts wave numbers from plan frontmatter and groups plans by wave.
+ * @param planningDir - Path to .planning directory
+ * @param phaseScans - All phase scan results
+ * @param phaseNumber - Phase number to build waves for (as number, will be padded)
+ * @param roadmap - Roadmap data for plan completion status
+ * @returns Array of wave groups for the specified phase
  */
-async function buildWaveGroups(
+export async function buildWaveGroupsForPhase(
   planningDir: string,
   phaseScans: readonly PhaseScanResult[],
-  state: ProjectState,
+  phaseNumber: number,
   roadmap: RoadmapData
 ): Promise<WaveGroup[]> {
-  // Find the current phase scan result
-  const currentPhaseNumber = state.currentPhase.toString().padStart(2, '0');
-  const currentPhaseScan = phaseScans.find(
-    (scan) => scan.phaseNumber === currentPhaseNumber
+  // Find the specified phase scan result
+  const phaseNumberStr = phaseNumber.toString().padStart(2, '0');
+  const phaseScan = phaseScans.find(
+    (scan) => scan.phaseNumber === phaseNumberStr
   );
 
-  if (!currentPhaseScan || currentPhaseScan.planFiles.length === 0) {
+  if (!phaseScan || phaseScan.planFiles.length === 0) {
     return [];
   }
 
@@ -82,10 +87,10 @@ async function buildWaveGroups(
   const phasesDir = join(planningDir, 'phases');
   const phaseDir = join(
     phasesDir,
-    `${currentPhaseScan.phaseNumber}-${currentPhaseScan.phaseName}`
+    `${phaseScan.phaseNumber}-${phaseScan.phaseName}`
   );
 
-  for (const planFile of currentPhaseScan.planFiles) {
+  for (const planFile of phaseScan.planFiles) {
     const planPath = join(phaseDir, planFile);
     const planContent = await readFileSafe(planPath);
 
@@ -98,9 +103,9 @@ async function buildWaveGroups(
     // Determine if plan is completed
     const completed = isPlanCompleted(
       planId,
-      currentPhaseNumber,
+      phaseNumberStr,
       roadmap,
-      currentPhaseScan.summaryFiles
+      phaseScan.summaryFiles
     );
 
     wavePlans.push({
@@ -135,6 +140,24 @@ async function buildWaveGroups(
   }
 
   return waveGroups;
+}
+
+/**
+ * Builds wave groupings for the current phase.
+ * Wrapper around buildWaveGroupsForPhase for backward compatibility.
+ */
+async function buildWaveGroups(
+  planningDir: string,
+  phaseScans: readonly PhaseScanResult[],
+  state: ProjectState,
+  roadmap: RoadmapData
+): Promise<WaveGroup[]> {
+  return buildWaveGroupsForPhase(
+    planningDir,
+    phaseScans,
+    state.currentPhase,
+    roadmap
+  );
 }
 
 /**

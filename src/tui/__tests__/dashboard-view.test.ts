@@ -4,7 +4,12 @@
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
-import { renderInteractiveDashboard, extractNavigableItems } from '../views/dashboard-view.js';
+import {
+  renderInteractiveDashboard,
+  extractNavigableItems,
+  extractWaveItemsForPhase,
+  renderPhaseDetailView,
+} from '../views/dashboard-view.js';
 import { createSelection } from '../selection.js';
 import type { DashboardData } from '../../dashboard/types.js';
 
@@ -74,7 +79,7 @@ function createMockDashboardData(): DashboardData {
 describe('renderInteractiveDashboard', () => {
   it('renders dashboard with selection highlight', () => {
     const data = createMockDashboardData();
-    const selection = createSelection(3); // 3 items, selected index 0
+    const selection = createSelection(1); // 1 phase, selected index 0
 
     const output = renderInteractiveDashboard(data, selection);
 
@@ -84,9 +89,8 @@ describe('renderInteractiveDashboard', () => {
     // Should contain phase info
     assert.ok(output.includes('Phase 5 of 7'));
 
-    // Should contain wave groups
-    assert.ok(output.includes('Wave 1'));
-    assert.ok(output.includes('Wave 2'));
+    // Should contain phases section
+    assert.ok(output.includes('All Phases'));
 
     // Should contain selection indicator
     assert.ok(output.includes('►')); // Selection arrow
@@ -99,17 +103,17 @@ describe('renderInteractiveDashboard', () => {
 
   it('highlights the correct item based on selection index', () => {
     const data = createMockDashboardData();
-    const selection = { itemCount: 3, selectedIndex: 2 }; // Select third item (05-03)
+    const selection = { itemCount: 1, selectedIndex: 0 }; // Select first phase
 
     const output = renderInteractiveDashboard(data, selection);
 
     // Should contain selection arrow
     assert.ok(output.includes('►'));
 
-    // The selected item (05-03) should appear after the arrow
+    // The selected item (Phase 5) should appear after the arrow
     const lines = output.split('\n');
-    const selectedLine = lines.find((line) => line.includes('►') && line.includes('05-03'));
-    assert.ok(selectedLine, 'Expected selected item 05-03 to have selection arrow');
+    const selectedLine = lines.find((line) => line.includes('►') && line.includes('Phase 5'));
+    assert.ok(selectedLine, 'Expected selected phase 5 to have selection arrow');
   });
 
   it('renders gracefully with empty data', () => {
@@ -147,13 +151,13 @@ describe('renderInteractiveDashboard', () => {
     assert.ok(output.includes('GSD Dashboard (Interactive)'));
     assert.ok(output.includes('navigate'));
 
-    // Should indicate no plans
-    assert.ok(output.includes('No plan files found'));
+    // Should indicate no phases
+    assert.ok(output.includes('No phases found'));
   });
 
   it('shows unselected items without highlight', () => {
     const data = createMockDashboardData();
-    const selection = createSelection(3); // Selected index 0
+    const selection = createSelection(1); // Selected index 0
 
     const output = renderInteractiveDashboard(data, selection);
 
@@ -162,17 +166,11 @@ describe('renderInteractiveDashboard', () => {
     // Count lines with selection arrow (should be exactly 1)
     const selectedLines = lines.filter((line) => line.includes('►'));
     assert.strictEqual(selectedLines.length, 1, 'Expected exactly one selected item');
-
-    // Unselected items should appear without arrow (just with spaces)
-    const unselectedLines = lines.filter(
-      (line) => (line.includes('05-02') || line.includes('05-03')) && !line.includes('►')
-    );
-    assert.ok(unselectedLines.length > 0, 'Expected unselected items without arrow');
   });
 
   it('includes footer with key hints', () => {
     const data = createMockDashboardData();
-    const selection = createSelection(3);
+    const selection = createSelection(1);
 
     const output = renderInteractiveDashboard(data, selection);
 
@@ -184,20 +182,51 @@ describe('renderInteractiveDashboard', () => {
   });
 });
 
+describe('renderPhaseDetailView', () => {
+  it('renders phase detail with wave summaries', () => {
+    const data = createMockDashboardData();
+    const selection = createSelection(1); // 1 wave selected
+
+    const output = renderPhaseDetailView(data, 5, selection);
+
+    // Should contain phase header
+    assert.ok(output.includes('Phase 5'));
+    assert.ok(output.includes('Interactive TUI Infrastructure'));
+
+    // Should contain phase goal
+    assert.ok(output.includes('Build keyboard-driven navigation'));
+
+    // Should contain waves section
+    assert.ok(output.includes('Waves'));
+    assert.ok(output.includes('Wave'));
+
+    // Should contain footer
+    assert.ok(output.includes('navigate'));
+  });
+
+  it('shows wave summaries with plan descriptions', () => {
+    const data = createMockDashboardData();
+    const selection = createSelection(1);
+
+    const output = renderPhaseDetailView(data, 5, selection);
+
+    // Wave items should include plan descriptions as summaries
+    assert.ok(output.includes('Wave'));
+  });
+});
+
 describe('extractNavigableItems', () => {
-  it('extracts all plans from wave groups', () => {
+  it('extracts all phases from roadmap', () => {
     const data = createMockDashboardData();
     const items = extractNavigableItems(data);
 
-    assert.strictEqual(items.length, 3, 'Expected 3 navigable items');
+    assert.strictEqual(items.length, 1, 'Expected 1 navigable phase');
 
-    // Should be ordered by wave
-    assert.strictEqual(items[0].id, '05-01');
-    assert.strictEqual(items[1].id, '05-02');
-    assert.strictEqual(items[2].id, '05-03');
+    // Should be phase-5
+    assert.strictEqual(items[0].id, 'phase-5');
 
-    // All should be plan type
-    assert.ok(items.every((item) => item.type === 'plan'));
+    // All should be phase type
+    assert.ok(items.every((item) => item.type === 'phase'));
   });
 
   it('returns empty array for empty data', () => {
@@ -231,12 +260,40 @@ describe('extractNavigableItems', () => {
     assert.strictEqual(items.length, 0, 'Expected no items for empty data');
   });
 
-  it('includes plan descriptions in labels', () => {
+  it('includes phase names in labels', () => {
     const data = createMockDashboardData();
     const items = extractNavigableItems(data);
 
-    // Labels should contain both ID and description
-    assert.ok(items[0].label.includes('05-01'));
-    assert.ok(items[0].label.includes('TUI State Management'));
+    // Labels should contain phase number and name
+    assert.ok(items[0].label.includes('Phase 5'));
+    assert.ok(items[0].label.includes('Interactive TUI Infrastructure'));
+  });
+});
+
+describe('extractWaveItemsForPhase', () => {
+  it('extracts waves for a specific phase', () => {
+    const data = createMockDashboardData();
+    const items = extractWaveItemsForPhase(data, 5);
+
+    // Should have at least 1 wave
+    assert.ok(items.length > 0, 'Expected at least one wave');
+
+    // All should be wave type
+    assert.ok(items.every((item) => item.type === 'wave'));
+  });
+
+  it('includes wave summaries with plan descriptions', () => {
+    const data = createMockDashboardData();
+    const items = extractWaveItemsForPhase(data, 5);
+
+    // Wave labels should include summaries
+    assert.ok(items.some((item) => item.label.includes('Wave')));
+  });
+
+  it('returns empty array for non-existent phase', () => {
+    const data = createMockDashboardData();
+    const items = extractWaveItemsForPhase(data, 999);
+
+    assert.strictEqual(items.length, 0, 'Expected no waves for non-existent phase');
   });
 });

@@ -19,34 +19,98 @@ import {
 /** Represents a navigable item in the dashboard */
 export interface NavigableItem {
   readonly id: string;
-  readonly type: 'wave' | 'plan';
+  readonly type: 'phase' | 'wave' | 'plan';
   readonly label: string;
+  readonly metadata?: {
+    phaseNumber?: number;
+    wave?: number;
+  };
 }
 
 /**
  * Extracts a flat list of navigable items from dashboard data.
- * Items are ordered: Wave 1 plans, Wave 2 plans, etc.
+ * Items include all phases with their waves, enabling drill-down into any phase.
  * @param data - The dashboard data
  * @returns Array of navigable items
  */
 export function extractNavigableItems(data: DashboardData): NavigableItem[] {
   const items: NavigableItem[] = [];
 
-  for (const waveGroup of data.currentPhaseWaves) {
-    for (const plan of waveGroup.plans) {
-      // Find matching plan in roadmap for description
-      const currentPhase = data.roadmap.phases.find(
-        (p) => p.number === data.state.currentPhase
-      );
-      const roadmapPlan = currentPhase?.plans.find((p) => p.id === plan.planId);
-      const description = roadmapPlan?.description || plan.planId;
+  // Add all phases (current and completed) as navigable items
+  for (const phase of data.roadmap.phases) {
+    const status = phase.completed ? '✓' : '○';
+    const plansInfo = `${phase.plansComplete}/${phase.plansTotal}`;
 
-      items.push({
-        id: plan.planId,
-        type: 'plan',
-        label: `${plan.planId} ${description}`,
-      });
-    }
+    items.push({
+      id: `phase-${phase.number}`,
+      type: 'phase',
+      label: `${status} Phase ${phase.number}: ${phase.name} (${plansInfo})`,
+      metadata: { phaseNumber: phase.number },
+    });
+  }
+
+  return items;
+}
+
+/**
+ * Extracts wave-level navigable items for a specific phase.
+ * Shows wave summaries (what each wave accomplishes).
+ * NOTE: This is a placeholder that generates wave items from roadmap data.
+ * In a real implementation, this would call buildWaveGroupsForPhase to get actual wave data from plan files.
+ * For now, it uses a simple heuristic based on plan IDs.
+ * @param data - The dashboard data
+ * @param phaseNumber - The phase number to extract waves from
+ * @returns Array of navigable wave items
+ */
+export function extractWaveItemsForPhase(
+  data: DashboardData,
+  phaseNumber: number
+): NavigableItem[] {
+  const items: NavigableItem[] = [];
+
+  // Find phase plans in roadmap
+  const phase = data.roadmap.phases.find((p) => p.number === phaseNumber);
+  if (!phase || phase.plans.length === 0) {
+    return items;
+  }
+
+  // Group plans by wave using a simple heuristic
+  // (In production, this should use buildWaveGroupsForPhase from data-loader)
+  const waveMap = new Map<number, typeof phase.plans>();
+
+  for (const plan of phase.plans) {
+    // Extract wave number from plan ID
+    // Simple heuristic: group consecutive plans into waves of 3
+    const planParts = plan.id.split('-');
+    const planNum = parseInt(planParts[1], 10);
+    const wave = Math.ceil(planNum / 3);
+
+    const existing = waveMap.get(wave) || [];
+    waveMap.set(wave, [...existing, plan]);
+  }
+
+  // Create navigable items for each wave
+  const sortedWaves = Array.from(waveMap.keys()).sort((a, b) => a - b);
+
+  for (const wave of sortedWaves) {
+    const plans = waveMap.get(wave)!;
+    const completedCount = plans.filter((p) => p.completed).length;
+    const allComplete = completedCount === plans.length;
+    const status = allComplete ? '✓' : `${completedCount}/${plans.length}`;
+
+    // Generate wave summary from plan descriptions
+    const planNames = plans.map((p) => p.description).join('; ');
+    const summary =
+      planNames.length > 60
+        ? `${planNames.substring(0, 57)}...`
+        : planNames;
+
+    items.push({
+      id: `phase-${phaseNumber}-wave-${wave}`,
+      type: 'wave',
+      label: `Wave ${wave} [${status}]: ${summary}`,
+      metadata: { phaseNumber, wave },
+    });
   }
 
   return items;
@@ -153,7 +217,7 @@ function renderProgress(data: DashboardData): string {
 }
 
 /**
- * Renders the current phase section with interactive selection.
+ * Renders all phases section with interactive selection.
  */
 function renderCurrentPhaseInteractive(
   data: DashboardData,
@@ -162,22 +226,30 @@ function renderCurrentPhaseInteractive(
 ): string {
   const lines: string[] = [];
 
-  lines.push(sectionHeader('Current Phase'));
+  lines.push(sectionHeader('All Phases (Press Enter to View Waves)'));
   lines.push('');
 
-  if (data.currentPhaseWaves.length === 0) {
-    lines.push(`  ${dim('No plan files found')}`);
+  if (navigableItems.length === 0) {
+    lines.push(`  ${dim('No phases found')}`);
     return lines.join('\n');
   }
 
-  // Track item index for selection highlighting
-  let itemIndex = 0;
+  // Render each phase as a selectable item
+  navigableItems.forEach((item, idx) => {
+    const isSelected = idx === selection.selectedIndex;
 
-  // Render each wave group with selectable plans
-  for (const waveGroup of data.currentPhaseWaves) {
-    lines.push(renderWaveGroupInteractive(waveGroup, data, navigableItems, selection, itemIndex));
-    itemIndex += waveGroup.plans.length;
-  }
+    // Apply selection highlighting
+    let formattedText: string;
+    if (isSelected) {
+      // Highlight selected item with "►" prefix and green color
+      formattedText = `  ${green('►')} ${green(item.label)}`;
+    } else {
+      // Unselected items show normally
+      formattedText = `    ${item.label}`;
+    }
+
+    lines.push(formattedText);
+  });
 
   return lines.join('\n');
 }
@@ -277,4 +349,81 @@ function renderRemainingPhases(data: DashboardData): string {
 function renderInteractiveFooter(): string {
   const hints = dim('[j/k ↑↓] navigate  [enter →] details  [esc ←] back  [q] quit');
   return `${dim('━'.repeat(50))}\n${hints}`;
+}
+
+/**
+ * Renders a phase detail view showing waves with summaries.
+ * @param data - The dashboard data
+ * @param phaseNumber - The phase number to display
+ * @param selection - The current selection state
+ * @returns Formatted phase detail string
+ */
+export function renderPhaseDetailView(
+  data: DashboardData,
+  phaseNumber: number,
+  selection: SelectionState
+): string {
+  const sections: string[] = [];
+
+  // Find the phase
+  const phase = data.roadmap.phases.find((p) => p.number === phaseNumber);
+  if (!phase) {
+    return `${dim('Phase not found')}`;
+  }
+
+  // Header
+  sections.push(
+    sectionHeader(`Phase ${phase.number}: ${phase.name}`)
+  );
+  sections.push('');
+
+  // Phase info
+  if (phase.goal) {
+    sections.push(`  ${bold('Goal:')} ${phase.goal}`);
+    sections.push('');
+  }
+
+  if (phase.dependsOn) {
+    sections.push(`  ${bold('Depends on:')} ${phase.dependsOn}`);
+    sections.push('');
+  }
+
+  // Progress
+  const status = phase.completed ? statusBadge('complete') : statusBadge('in progress');
+  sections.push(`  ${bold('Status:')} ${status}`);
+  sections.push(
+    `  ${bold('Plans:')} ${green(phase.plansComplete.toString())}/${dim(phase.plansTotal.toString())} complete`
+  );
+  sections.push('');
+
+  // Waves section
+  sections.push(sectionHeader('Waves'));
+  sections.push('');
+
+  const waveItems = extractWaveItemsForPhase(data, phaseNumber);
+
+  if (waveItems.length === 0) {
+    sections.push(`  ${dim('No waves found for this phase')}`);
+  } else {
+    waveItems.forEach((item, idx) => {
+      const isSelected = idx === selection.selectedIndex;
+
+      let formattedText: string;
+      if (isSelected) {
+        formattedText = `  ${green('►')} ${green(item.label)}`;
+      } else {
+        formattedText = `    ${item.label}`;
+      }
+
+      sections.push(formattedText);
+    });
+  }
+
+  sections.push('');
+  sections.push('');
+
+  // Footer
+  sections.push(renderInteractiveFooter());
+
+  return sections.join('\n');
 }
