@@ -16,6 +16,7 @@ import {
   renderPhaseDetailView,
 } from './views/dashboard-view.js';
 import { dim } from '../dashboard/formatter.js';
+import { watchPlanning, type PlanningWatcher } from '../watcher.js';
 
 /**
  * Starts the interactive TUI mode.
@@ -38,6 +39,9 @@ export async function startInteractive(planningDir: string): Promise<void> {
   // Initialize state
   let viewStack: ViewStack = createStack('dashboard');
   let selection: SelectionState = createSelection(navigableItems.length);
+
+  // Watcher reference (initialized after render)
+  let watcher: PlanningWatcher | null = null;
 
   // Helper to get current navigable items based on view
   const getCurrentNavigableItems = (): typeof navigableItems => {
@@ -144,7 +148,10 @@ export async function startInteractive(planningDir: string): Promise<void> {
         break;
 
       case 'quit':
-        // Cleanup and exit
+        // Cleanup watcher and input
+        if (watcher) {
+          watcher.close();
+        }
         cleanupInput();
         process.stdout.write('\x1Bc'); // Clear terminal before exit
         process.exit(0);
@@ -161,5 +168,43 @@ export async function startInteractive(planningDir: string): Promise<void> {
 
   // Initial render
   render();
+
+  // Set up file watcher for auto-refresh
+  try {
+    watcher = await watchPlanning(
+      planningDir,
+      async () => {
+        try {
+          // Reload data
+          data = await loadDashboardData(planningDir);
+
+          // Update navigable items for current view
+          navigableItems = getCurrentNavigableItems();
+
+          // Clamp selection if item count changed
+          const maxIndex = Math.max(0, navigableItems.length - 1);
+          const clampedIndex = Math.min(selection.selectedIndex, maxIndex);
+          selection = {
+            itemCount: navigableItems.length,
+            selectedIndex: clampedIndex,
+          };
+
+          // Re-render with fresh data
+          render();
+        } catch (error) {
+          // Log error to stderr but continue watching
+          process.stderr.write(
+            `\nError reloading dashboard: ${(error as Error).message}\n`
+          );
+        }
+      },
+      { debounceMs: 300 }
+    );
+  } catch (error) {
+    // If watcher setup fails, log warning but continue in non-watch mode
+    process.stderr.write(
+      `Warning: Could not set up file watcher: ${(error as Error).message}\n`
+    );
+  }
 }
 
