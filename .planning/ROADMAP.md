@@ -34,7 +34,7 @@ See: `.planning/milestones/v1.0-ROADMAP.md` for full details
 
 **Milestone Goal:** Add interactive TUI navigation with drill-down views for plans, dependencies, and enhanced wave displays—keyboard-driven like lazygit/k9s.
 
-#### Phase 5: Interactive TUI Infrastructure
+#### Phase 5: Interactive TUI Infrastructure — ✅ completed 2026-02-22
 
 **Goal:** Build keyboard-driven navigation foundation enabling interactive drill-down and view management
 
@@ -43,20 +43,20 @@ See: `.planning/milestones/v1.0-ROADMAP.md` for full details
 **Requirements:** NAV-01, NAV-02, NAV-03, NAV-06
 
 **Success Criteria** (what must be TRUE):
-  1. User can navigate between items using arrow keys or hjkl keys
-  2. User can drill down into detail views by pressing enter
-  3. User can navigate back up hierarchy by pressing escape or q
-  4. Dashboard responds to keyboard input in real-time without lag
-  5. View stack maintains navigation history for proper back navigation
-  6. TUI mode preserves auto-refresh capability for file changes
+  1. ✅ User can navigate between items using arrow keys or hjkl keys
+  2. ✅ User can drill down into detail views by pressing enter
+  3. ✅ User can navigate back up hierarchy by pressing escape or q
+  4. ✅ Dashboard responds to keyboard input in real-time without lag
+  5. ✅ View stack maintains navigation history for proper back navigation
+  6. ✅ TUI mode preserves auto-refresh capability for file changes
 
-**Plans:** 4 plans
+**Plans:** 4/4 plans complete
 
 Plans:
 - [x] 05-01-PLAN.md — TDD: View stack and selection state (pure logic)
 - [x] 05-02-PLAN.md — TDD: Keyboard input handler (key mapping + terminal lifecycle)
 - [x] 05-03-PLAN.md — Interactive renderer, app loop, and CLI wiring
-- [ ] 05-04-PLAN.md — Gap closure: file watcher integration for auto-refresh in TUI mode
+- [x] 05-04-PLAN.md — Gap closure: file watcher integration for auto-refresh in TUI mode
 
 #### Phase 6: Plan Detail Views
 
