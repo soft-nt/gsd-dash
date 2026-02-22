@@ -28,18 +28,20 @@ function extractOverview(content: string): string {
 
 /**
  * Extract phase completion status and basic info from the checklist section.
- * Returns a Map of phase number -> {completed, name}.
+ * Returns a Map of phase number -> {completed, name, plansComplete?, plansTotal?}.
  */
-function extractPhaseCompletionFromChecklist(content: string): Map<number, { completed: boolean; name: string }> {
-  const map = new Map<number, { completed: boolean; name: string }>();
-  const checklistRegex = /- \[([ x])\] \*\*Phase (\d+): ([^*]+)\*\*/g;
+function extractPhaseCompletionFromChecklist(content: string): Map<number, { completed: boolean; name: string; plansComplete?: number; plansTotal?: number }> {
+  const map = new Map<number, { completed: boolean; name: string; plansComplete?: number; plansTotal?: number }>();
+  const checklistRegex = /- \[([ x])\] \*\*Phase (\d+): ([^*]+)\*\*(?:\s*\((\d+)\/(\d+) plans\))?/g;
 
   let match;
   while ((match = checklistRegex.exec(content)) !== null) {
     const completed = match[1] === 'x';
     const phaseNumber = parseInt(match[2], 10);
     const phaseName = match[3].trim();
-    map.set(phaseNumber, { completed, name: phaseName });
+    const plansComplete = match[4] ? parseInt(match[4], 10) : undefined;
+    const plansTotal = match[5] ? parseInt(match[5], 10) : undefined;
+    map.set(phaseNumber, { completed, name: phaseName, plansComplete, plansTotal });
   }
 
   return map;
@@ -51,7 +53,7 @@ function extractPhaseCompletionFromChecklist(content: string): Map<number, { com
  */
 function extractPhaseDetails(
   content: string,
-  checklistMap: Map<number, { completed: boolean; name: string }>
+  checklistMap: Map<number, { completed: boolean; name: string; plansComplete?: number; plansTotal?: number }>
 ): readonly PhaseInfo[] {
   const phases: PhaseInfo[] = [];
   const detailsMap = new Map<number, PhaseInfo>();
@@ -102,9 +104,9 @@ function extractPhaseDetails(
         completed: checklistInfo.completed,
         dependsOn: '',
         requirements: [],
-        plansTotal: 0,
+        plansTotal: checklistInfo.plansTotal ?? 0,
         plans: [],
-        plansComplete: 0,
+        plansComplete: checklistInfo.plansComplete ?? 0,
       });
     }
   }
@@ -146,7 +148,8 @@ function extractRequirements(phaseContent: string): readonly string[] {
  * Extract total plans count from a phase section.
  */
 function extractPlansTotal(phaseContent: string): number {
-  const plansMatch = phaseContent.match(/\*\*Plans\*\*:?\s*(.+?)(?=\n|$)/i);
+  // Match both **Plans:** and **Plans**: (colon inside or outside bold)
+  const plansMatch = phaseContent.match(/\*\*Plans:?\*\*:?\s*(.+?)(?=\n|$)/i);
   if (!plansMatch) return 0;
 
   const plansText = plansMatch[1].trim();

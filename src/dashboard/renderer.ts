@@ -237,8 +237,10 @@ function renderRemainingPhases(data: DashboardData): string {
       }
 
       // Show plan count if available
-      const planCount = phase.plans.length;
-      const completedCount = phase.plans.filter((p) => p.completed).length;
+      // Use plansTotal/plansComplete from parser (includes checklist counts)
+      // Fall back to plans array length if not available
+      const planCount = phase.plansTotal ?? phase.plans.length;
+      const completedCount = phase.plansComplete ?? phase.plans.filter((p) => p.completed).length;
       lines.push(`    Plans: ${completedCount}/${planCount}`);
       lines.push('');
     }
