@@ -87,14 +87,14 @@ Which phases cover which requirements. Updated during roadmap creation.
 | NAV-02 | Phase 5 | Pending |
 | NAV-03 | Phase 5 | Pending |
 | NAV-06 | Phase 5 | Pending |
-| DETAIL-01 | Phase 6 | Pending |
-| DETAIL-02 | Phase 6 | Pending |
-| DETAIL-03 | Phase 6 | Pending |
-| DETAIL-04 | Phase 6 | Pending |
-| DETAIL-05 | Phase 6 | Pending |
-| DETAIL-06 | Phase 6 | Pending |
-| NAV-04 | Phase 6 | Pending |
-| NAV-05 | Phase 6 | Pending |
+| DETAIL-01 | TBD | Pending |
+| DETAIL-02 | TBD | Pending |
+| DETAIL-03 | TBD | Pending |
+| DETAIL-04 | TBD | Pending |
+| DETAIL-05 | TBD | Pending |
+| DETAIL-06 | TBD | Pending |
+| NAV-04 | TBD | Pending |
+| NAV-05 | TBD | Pending |
 | WAVE-01 | Phase 7 | Pending |
 | WAVE-02 | Phase 7 | Pending |
 | WAVE-03 | Phase 7 | Pending |
@@ -102,9 +102,11 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 **Coverage:**
 - v1.1 requirements: 16 total
-- Mapped to phases: 16/16 ✓
-- Unmapped: 0
+- Mapped to phases: 8/16 (50%)
+- Unmapped: 8 (DETAIL-01 through DETAIL-06, NAV-04, NAV-05)
+
+**Note:** Phase 6 focuses on architectural refactoring (replacing custom parsers with gsd-tools.js integration) with zero user-facing changes. The 8 unmapped detail view and filter requirements will be planned in a future phase.
 
 ---
 *Requirements defined: 2026-02-22*
-*Last updated: 2026-02-22 (v1.1 traceability complete - 100% coverage)*
+*Last updated: 2026-02-22 (Phase 6 scope clarified - architectural refactoring only)*
