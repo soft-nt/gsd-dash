@@ -1,5 +1,6 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
+import { parse as parseYaml } from 'yaml';
 import type { DashboardData, WaveGroup, WavePlan } from './types.js';
 import {
   parseState,
@@ -184,25 +185,33 @@ async function buildWaveGroups(
 }
 
 /**
+ * Extracts frontmatter from markdown content and parses it as YAML.
+ * Returns the parsed object or null if frontmatter is missing/invalid.
+ */
+function extractFrontmatter(content: string): Record<string, any> | null {
+  // Find frontmatter section (between --- delimiters at start of file)
+  const frontmatterMatch = content.match(/^---\n([\s\S]*?)\n---/);
+  if (!frontmatterMatch) {
+    return null;
+  }
+
+  try {
+    return parseYaml(frontmatterMatch[1]) as Record<string, any>;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Extracts the wave number from plan frontmatter.
  * Returns 1 if wave field is missing or frontmatter is invalid.
  */
 function extractWaveNumber(planContent: string): number {
-  // Find frontmatter section (between --- delimiters)
-  const frontmatterMatch = planContent.match(/^---\n([\s\S]*?)\n---/);
-  if (!frontmatterMatch) {
+  const frontmatter = extractFrontmatter(planContent);
+  if (!frontmatter || typeof frontmatter.wave !== 'number') {
     return 1; // Default to wave 1
   }
-
-  const frontmatter = frontmatterMatch[1];
-
-  // Extract wave field
-  const waveMatch = frontmatter.match(/^wave:\s*(\d+)/m);
-  if (!waveMatch) {
-    return 1; // Default to wave 1
-  }
-
-  return parseInt(waveMatch[1], 10);
+  return frontmatter.wave;
 }
 
 /**
@@ -232,9 +241,27 @@ function isPlanCompleted(
 }
 
 /**
+ * Extracts content from an XML-like tag in markdown.
+ * Example: <objective>content</objective> returns "content"
+ */
+function extractTagContent(content: string, tagName: string): string | null {
+  const openTag = `<${tagName}>`;
+  const closeTag = `</${tagName}>`;
+
+  const startIdx = content.indexOf(openTag);
+  if (startIdx === -1) return null;
+
+  const contentStart = startIdx + openTag.length;
+  const endIdx = content.indexOf(closeTag, contentStart);
+  if (endIdx === -1) return null;
+
+  return content.substring(contentStart, endIdx).trim();
+}
+
+/**
  * Loads the plan summary description.
- * For completed plans: extracts "One-liner" from SUMMARY.md
- * For incomplete plans: extracts brief description from PLAN.md objective
+ * For completed plans: extracts "One-liner" from SUMMARY.md frontmatter
+ * For incomplete plans: extracts first line from PLAN.md <objective> tag
  */
 async function loadPlanSummary(
   phaseDir: string,
@@ -247,18 +274,19 @@ async function loadPlanSummary(
     const summaryPath = join(phaseDir, `${planId}-SUMMARY.md`);
     const summaryContent = await readFileSafe(summaryPath);
 
-    // Extract "One-liner:" field
-    const oneLinerMatch = summaryContent.match(/\*\*One-liner:\*\*\s*(.+?)(?=\n\n|$)/s);
-    if (oneLinerMatch) {
-      return oneLinerMatch[1].trim();
+    // First try to extract from markdown heading
+    const headingMatch = summaryContent.match(/\*\*One-liner:\*\*\s*(.+?)(?=\n\n|$)/s);
+    if (headingMatch) {
+      return headingMatch[1].trim();
     }
   }
 
-  // Fallback: extract brief description from PLAN.md
-  // Look for the objective section first line
-  const objectiveMatch = planContent.match(/<objective>\s*\n\s*([^\n]+)/);
-  if (objectiveMatch) {
-    return objectiveMatch[1].trim();
+  // Fallback: extract brief description from PLAN.md <objective> tag
+  const objective = extractTagContent(planContent, 'objective');
+  if (objective) {
+    // Get just the first line or sentence
+    const firstLine = objective.split('\n')[0].trim();
+    return firstLine;
   }
 
   // Final fallback: use filename

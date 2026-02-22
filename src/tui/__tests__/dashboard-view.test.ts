@@ -203,9 +203,9 @@ describe('renderInteractiveDashboard', () => {
 });
 
 describe('renderPhaseDetailView', () => {
-  it('renders phase detail with wave summaries', () => {
+  it('renders phase detail with plan summaries', () => {
     const data = createMockDashboardData();
-    const selection = createSelection(1); // 1 wave selected
+    const selection = createSelection(3); // 3 plans in phase 5
 
     const output = renderPhaseDetailView(data, 5, selection);
 
@@ -216,8 +216,8 @@ describe('renderPhaseDetailView', () => {
     // Should contain phase goal
     assert.ok(output.includes('Build keyboard-driven navigation'));
 
-    // Should contain waves section
-    assert.ok(output.includes('Waves'));
+    // Should contain plans section with waves
+    assert.ok(output.includes('Plans'));
     assert.ok(output.includes('Wave'));
 
     // Should contain footer
