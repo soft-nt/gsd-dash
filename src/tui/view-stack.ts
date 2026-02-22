@@ -12,8 +12,10 @@ import type { View, ViewStack, ViewType } from './types.js';
  * @returns A new ViewStack with the specified root view
  */
 export function createStack(viewType: ViewType, data?: unknown): ViewStack {
-  // Placeholder - will be implemented in GREEN phase
-  throw new Error('Not implemented');
+  return {
+    history: [],
+    current: { type: viewType, data }
+  };
 }
 
 /**
@@ -24,8 +26,10 @@ export function createStack(viewType: ViewType, data?: unknown): ViewStack {
  * @returns A new ViewStack with the view pushed
  */
 export function push(stack: ViewStack, view: View): ViewStack {
-  // Placeholder - will be implemented in GREEN phase
-  throw new Error('Not implemented');
+  return {
+    history: [...stack.history, stack.current],
+    current: view
+  };
 }
 
 /**
@@ -35,8 +39,17 @@ export function push(stack: ViewStack, view: View): ViewStack {
  * @returns A new ViewStack with the previous view restored
  */
 export function pop(stack: ViewStack): ViewStack {
-  // Placeholder - will be implemented in GREEN phase
-  throw new Error('Not implemented');
+  if (stack.history.length === 0) {
+    return stack;
+  }
+
+  const newHistory = stack.history.slice(0, -1);
+  const previousView = stack.history[stack.history.length - 1];
+
+  return {
+    history: newHistory,
+    current: previousView
+  };
 }
 
 /**
@@ -45,6 +58,5 @@ export function pop(stack: ViewStack): ViewStack {
  * @returns The current view
  */
 export function current(stack: ViewStack): View {
-  // Placeholder - will be implemented in GREEN phase
-  throw new Error('Not implemented');
+  return stack.current;
 }
