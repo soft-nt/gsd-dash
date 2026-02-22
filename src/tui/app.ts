@@ -82,14 +82,6 @@ export async function startInteractive(planningDir: string): Promise<void> {
         break;
       }
 
-      case 'plan-detail':
-      case 'wave-detail':
-        // Placeholder for Phase 6 - plan/wave detail views coming later
-        const viewType = currentView.type.replace('-detail', '');
-        const itemId = (currentView.data as { id?: string })?.id || 'unknown';
-        output = renderPlaceholderDetail(viewType, itemId);
-        break;
-
       default:
         output = 'Unknown view type';
     }
@@ -114,43 +106,26 @@ export async function startInteractive(planningDir: string): Promise<void> {
         break;
 
       case 'enter': {
-        // Get selected item and push appropriate detail view
+        // Get selected item and drill down if it's a phase
         if (selection.selectedIndex >= 0 && selection.selectedIndex < navigableItems.length) {
           const selectedItem = navigableItems[selection.selectedIndex];
 
-          let detailView: View;
-
+          // Only allow drilling down into phases (plans are the final level)
           if (selectedItem.type === 'phase') {
-            // Push phase detail view (shows waves)
-            detailView = {
+            const detailView: View = {
               type: 'phase-detail',
               data: { phaseNumber: selectedItem.metadata?.phaseNumber },
             };
-          } else if (selectedItem.type === 'wave') {
-            // Push wave detail view (placeholder for Phase 6)
-            detailView = {
-              type: 'wave-detail',
-              data: {
-                id: selectedItem.id,
-                phaseNumber: selectedItem.metadata?.phaseNumber,
-                wave: selectedItem.metadata?.wave,
-              },
-            };
-          } else {
-            // Push plan detail view (placeholder for Phase 6)
-            detailView = {
-              type: 'plan-detail',
-              data: { id: selectedItem.id },
-            };
+
+            viewStack = push(viewStack, detailView);
+
+            // Update navigable items for the new view and reset selection
+            navigableItems = getCurrentNavigableItems();
+            selection = createSelection(navigableItems.length);
+
+            render();
           }
-
-          viewStack = push(viewStack, detailView);
-
-          // Update navigable items for the new view and reset selection
-          navigableItems = getCurrentNavigableItems();
-          selection = createSelection(navigableItems.length);
-
-          render();
+          // Ignore Enter on plans and waves (they are the final navigation level)
         }
         break;
       }
@@ -188,23 +163,3 @@ export async function startInteractive(planningDir: string): Promise<void> {
   render();
 }
 
-/**
- * Renders a placeholder detail view.
- * Detail views will be implemented in Phase 6.
- */
-function renderPlaceholderDetail(viewType: string, itemId: string): string {
-  const lines: string[] = [];
-
-  lines.push('');
-  lines.push('');
-  lines.push(`  ${viewType.toUpperCase()} DETAIL VIEW`);
-  lines.push('');
-  lines.push(`  ID: ${itemId}`);
-  lines.push('');
-  lines.push(`  ${dim('(Detail views coming in Phase 6)')}`);
-  lines.push('');
-  lines.push('');
-  lines.push(`  ${dim('[esc] back  [q] quit')}`);
-
-  return lines.join('\n');
-}
