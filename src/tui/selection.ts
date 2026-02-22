@@ -11,8 +11,10 @@ import type { SelectionState } from './types.js';
  * @returns A new SelectionState at index 0 (or -1 if list is empty)
  */
 export function createSelection(itemCount: number): SelectionState {
-  // Placeholder - will be implemented in GREEN phase
-  throw new Error('Not implemented');
+  return {
+    itemCount,
+    selectedIndex: itemCount === 0 ? -1 : 0
+  };
 }
 
 /**
@@ -21,8 +23,14 @@ export function createSelection(itemCount: number): SelectionState {
  * @returns A new SelectionState with index decremented
  */
 export function moveUp(state: SelectionState): SelectionState {
-  // Placeholder - will be implemented in GREEN phase
-  throw new Error('Not implemented');
+  if (state.itemCount === 0) {
+    return state;
+  }
+
+  return {
+    itemCount: state.itemCount,
+    selectedIndex: Math.max(0, state.selectedIndex - 1)
+  };
 }
 
 /**
@@ -31,8 +39,14 @@ export function moveUp(state: SelectionState): SelectionState {
  * @returns A new SelectionState with index incremented
  */
 export function moveDown(state: SelectionState): SelectionState {
-  // Placeholder - will be implemented in GREEN phase
-  throw new Error('Not implemented');
+  if (state.itemCount === 0) {
+    return state;
+  }
+
+  return {
+    itemCount: state.itemCount,
+    selectedIndex: Math.min(state.itemCount - 1, state.selectedIndex + 1)
+  };
 }
 
 /**
@@ -42,6 +56,5 @@ export function moveDown(state: SelectionState): SelectionState {
  * @returns A new SelectionState at index 0 (or -1 if list is empty)
  */
 export function resetSelection(itemCount: number): SelectionState {
-  // Placeholder - will be implemented in GREEN phase
-  throw new Error('Not implemented');
+  return createSelection(itemCount);
 }
