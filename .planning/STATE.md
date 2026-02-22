@@ -11,10 +11,10 @@ See: .planning/PROJECT.md (updated 2026-02-22)
 ## Current Position
 
 Phase: 6 of 6 (Replace custom parsers with gsd-tools.js integration)
-Plan: 1 of 3 in current phase
+Plan: 2 of 3 in current phase
 Milestone: v1.2 Architecture Refactoring
 Status: In progress
-Last activity: 2026-02-22 — Completed plan 06-01 (gsd-tools.js client foundation)
+Last activity: 2026-02-22 — Completed plan 06-02 (data adapter with gsd-tools.js integration)
 
 Progress: [█████████░] 83% (5 of 6 phases complete)
 
@@ -33,9 +33,9 @@ Progress: [█████████░] 83% (5 of 6 phases complete)
 - Last plan: 05-04 (Gap closure: file watcher integration)
 
 **v1.2 Milestone (In Progress):**
-- Total plans completed: 1
-- Average duration: 6 min per plan
-- Last plan: 06-01 (gsd-tools.js client foundation)
+- Total plans completed: 2
+- Average duration: 4.5 min per plan
+- Last plan: 06-02 (data adapter with gsd-tools.js integration)
 
 ## Accumulated Context
 
@@ -66,6 +66,9 @@ Recent decisions affecting current work:
 - Return empty structures on error instead of throwing: Dashboard stays operational even with missing .planning/ (06-01)
 - Integration tests against real gsd-tools.js: Tests actual behavior instead of mocking assumptions (06-01)
 - Document missing gsd-tools.js commands as placeholders: state-snapshot and phase-plan-index don't exist yet, marked with TODOs (06-01)
+- Copy state-parser.ts and requirements-parser.ts regex logic into adapter: gsd-tools.js doesn't parse these formats correctly, pragmatic to reuse working code (06-02)
+- Scan phases directory to discover phases in collapsed details tags: gsd-tools.js roadmap analyze misses phases inside HTML details tags (06-02)
+- Merge gsd-tools.js phases with disk-scanned phases: gsd-tools.js provides authoritative metadata, disk scan fills gaps for complete coverage (06-02)
 
 ### Pending Todos
 
@@ -100,5 +103,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-22 (Phase 6 execution)
-Stopped at: Completed 06-01-PLAN.md (gsd-tools.js client foundation)
-Resume with: Phase 6 plan 2 of 3 - can proceed with roadmap parser replacement using working analyzeRoadmap() function
+Stopped at: Completed 06-02-PLAN.md (data adapter with gsd-tools.js integration)
+Resume with: Phase 6 plan 3 of 3 - replace old parsers in dashboard/data-loader.ts with new loadDashboardDataViaGsdTools
