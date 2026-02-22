@@ -6,17 +6,17 @@ See: .planning/PROJECT.md (updated 2026-02-22)
 
 **Core value:** Developers can instantly see where they are in their GSD project, what to do next, and what remains - without leaving the terminal or parsing multiple markdown files.
 
-**Current focus:** v1.1 milestone complete
+**Current focus:** v1.2 - Architecture Refactoring
 
 ## Current Position
 
-Phase: 5 of 5 (Interactive TUI Infrastructure)
-Plan: 4 of 4 in current phase
-Milestone: v1.1 Enhanced Detail Views
-Status: Complete
-Last activity: 2026-02-22 — Completed plan 05-04 (Gap closure: file watcher integration)
+Phase: 6 of 6 (Replace custom parsers with gsd-tools.js integration)
+Plan: 0 of ? in current phase
+Milestone: v1.2 Architecture Refactoring
+Status: Not started
+Last activity: 2026-02-22 — Phase 6 added to roadmap
 
-Progress: [██████████] 100% (5 of 5 phases complete)
+Progress: [█████████░] 83% (5 of 6 phases complete)
 
 ## Performance Metrics
 
@@ -59,6 +59,10 @@ Recent decisions affecting current work:
 ### Pending Todos
 
 None yet.
+
+### Roadmap Evolution
+
+- Phase 6 added: Replace custom parsers with gsd-tools.js integration
 
 ### Blockers/Concerns
 

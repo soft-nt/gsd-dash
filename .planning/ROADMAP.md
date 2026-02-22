@@ -4,6 +4,7 @@
 
 - ✅ **v1.0 MVP** — Phases 1-4 (shipped 2026-02-22)
 - ✅ **v1.1 Enhanced Detail Views** — Phase 5 (shipped 2026-02-22)
+- 🚧 **v1.2 Architecture Refactoring** — Phase 6 (in progress)
 
 ## Phases
 
@@ -62,6 +63,31 @@ Plans:
 
 ---
 
+### 🚧 v1.2 Architecture Refactoring (In Progress)
+
+**Milestone Goal:** Replace custom parsing code with gsd-tools.js integration for consistency, reduced maintenance, and automatic feature parity with GSD.
+
+#### Phase 6: Replace custom parsers with gsd-tools.js integration
+
+**Goal:** Refactor dashboard to use gsd-tools.js as data layer instead of custom parsers
+
+**Depends on:** Phase 5 (interactive TUI infrastructure)
+
+**Success Criteria** (what must be TRUE):
+  1. Dashboard uses gsd-tools.js for all .planning data (progress, roadmap, STATE, phases)
+  2. Custom parsers in src/parsers/ replaced with gsd-tools.js shell integration
+  3. All existing features continue working (no regressions)
+  4. Tests updated to reflect new architecture
+  5. Code reduction: fewer lines, less duplicate logic
+  6. Dashboard remains single source of truth with GSD
+
+**Plans:** TBD
+
+Plans:
+- [ ] TBD (run /gsd:plan-phase 6 to break down)
+
+---
+
 ## Progress
 
 | Phase | Milestone | Plans Complete | Status | Completed |
@@ -71,7 +97,8 @@ Plans:
 | 3. Dashboard Display | v1.0 | 3/3 | ✓ Complete | 2026-02-22 |
 | 4. Live Updates | v1.0 | 2/2 | ✓ Complete | 2026-02-22 |
 | 5. Interactive TUI Infrastructure | v1.1 | 4/4 | ✓ Complete | 2026-02-22 |
+| 6. Replace custom parsers with gsd-tools.js | v1.2 | 0/? | Not started | - |
 
 ---
 *Roadmap created: 2026-02-22*
-*Last updated: 2026-02-22 (v1.1 milestone complete)*
+*Last updated: 2026-02-22 (Phase 6 added for v1.2)*
