@@ -293,11 +293,6 @@ function renderProgress(data: DashboardData): string {
     `  Plans:         ${green(currentPhasePlansComplete.toString())}/${dim(currentPhasePlansTotal.toString())} complete (current phase)`
   );
 
-  // Requirements
-  lines.push(
-    `  Requirements:  ${green(data.requirements.completed.toString())}/${dim(data.requirements.total.toString())} done`
-  );
-
   return lines.join('\n');
 }
 
