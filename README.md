@@ -4,14 +4,13 @@ A terminal-based dashboard for GSD (get-shit-done) projects that provides instan
 
 ## Overview
 
-GSD Dashboard displays a continuously-updating view of your GSD project state directly in the terminal. It reads `.planning/` directory files (STATE.md, ROADMAP.md, phase plans) and renders a formatted dashboard with progress indicators, current position, and next actions—eliminating the need to manually parse multiple markdown files.
+GSD Dashboard provides an interactive terminal UI that displays a continuously-updating view of your GSD project state. It reads `.planning/` directory files (STATE.md, ROADMAP.md, phase plans) and renders a keyboard-driven dashboard with progress indicators, navigation, drill-down capabilities, and next actions—eliminating the need to manually parse multiple markdown files.
 
 **Core Value:** Developers can instantly see where they are in their GSD project, what to do next, and what remains - without leaving the terminal or parsing multiple markdown files.
 
 ## Features
 
-- **Live Auto-Refresh** — Watches `.planning/` directory and updates display when files change (300ms debounce)
-- **Interactive TUI Navigation** — Keyboard-driven drill-down (like lazygit/k9s) with arrow keys/hjkl, Enter to drill-down, Esc to go back
+- **Interactive TUI with Live Updates** — Keyboard-driven navigation (like lazygit/k9s) with automatic refresh when files change (300ms debounce). Use arrow keys/hjkl to navigate, Enter to drill-down, Esc to go back
 - **Progress Visualization** — ASCII progress bars showing phase completion and milestone status
 - **Phase & Wave Focus** — Displays current phase, remaining waves, and next actions without task-level noise
 - **ANSI Terminal Formatting** — Color-coded output matching Claude Code CLI markdown style
@@ -39,35 +38,22 @@ npm run build
 Navigate to any directory containing a `.planning/` folder (a GSD project), then run:
 
 ```bash
-# Single-shot display (print once and exit)
-npx tsx src/index.ts --once
-
-# Watch mode (default) - auto-refreshes when files change
+# Run the interactive dashboard (auto-refreshes when files change)
 npx tsx src/index.ts
 
-# Interactive TUI mode - keyboard navigation with drill-down
-npx tsx src/index.ts --interactive
+# Or using the built version:
+npm start
+
+# Or if installed globally:
+gsd-dash
 ```
 
-### Interactive Mode Controls
+### Controls
 
-When running in `--interactive` mode:
 - **Arrow keys / hjkl** — Navigate between items
 - **Enter** — Drill down into selected phase/wave
 - **Esc / q** — Go back up or quit
 - **Auto-refresh** — Dashboard updates live when `.planning/` files change
-
-### After Building
-
-```bash
-# Run the built version
-npm start
-
-# Or use the CLI command (if installed globally)
-gsd-dash
-gsd-dash --once
-gsd-dash --interactive
-```
 
 ## Development
 
@@ -104,15 +90,14 @@ npx tsx src/index.ts
 ## Architecture
 
 **Data Layer:**
-- `src/parsers/` — File parsers for STATE.md, ROADMAP.md, REQUIREMENTS.md, phase directories
+- `src/data/adapter.ts` — Integrates with gsd-tools.js to load project data
 - `src/dashboard/data-loader.ts` — Aggregates parsed data into unified DashboardData structure
-
-**Rendering:**
-- `src/dashboard/renderer.ts` — Section-based rendering with ANSI formatting
-- `src/dashboard/sections/` — Individual section renderers (header, progress, phases, etc.)
+- `src/dashboard/types.ts` — Type definitions for dashboard data structures
 
 **Interactive TUI:**
-- `src/tui/state.ts` — View stack and selection state management (pure functions)
+- `src/tui/views/dashboard-view.ts` — Interactive rendering with selection highlighting and ANSI formatting
+- `src/tui/view-stack.ts` — View stack and navigation history management (pure functions)
+- `src/tui/selection.ts` — Selection state management (pure functions)
 - `src/tui/input.ts` — Keyboard input handling and terminal lifecycle
 - `src/tui/app.ts` — Main TUI application loop with file watcher integration
 
