@@ -22,6 +22,18 @@
 - Built-in `node:test` test runner
 - ANSI escape codes for terminal formatting
 
+## Current Milestone: v1.3 CI/CD Pipeline for NPM Distribution
+
+**Goal:** Make gsd-dash installable from npm with automated publishing
+
+**Target features:**
+- Package configuration for npm publishing (version 1.3.0, files whitelist, bin entry, repository metadata)
+- Global installation support (`npm install -g gsd-dash`)
+- Local installation support (`npx gsd-dash`)
+- GitHub Actions PR checks workflow (tests + build on every pull request)
+- GitHub Actions publish workflow (triggered by git tags, publishes to npm)
+- Updated documentation with installation instructions
+
 ## What This Is
 
 An interactive terminal-based dashboard for GSD (get-shit-done) projects with keyboard-driven navigation and drill-down capabilities. It displays current status, roadmap progress, and remaining work with real-time auto-refresh. Users navigate with arrow keys or vim-style hjkl, drill down into phases to see wave details, and explore plans—all without leaving the terminal or parsing multiple markdown files.

@@ -6,17 +6,17 @@ See: .planning/PROJECT.md (updated 2026-02-23)
 
 **Core value:** Developers can instantly see where they are in their GSD project, what to do next, and what remains - without leaving the terminal or parsing multiple markdown files.
 
-**Current focus:** Ready for next milestone
+**Current focus:** v1.3 CI/CD Pipeline for NPM Distribution
 
 ## Current Position
 
-Milestone: —
-Phase: —
+Milestone: v1.3 CI/CD Pipeline for NPM Distribution
+Phase: Not started (defining requirements)
 Plan: —
-Status: v1.2 milestone archived, ready to define next milestone
-Last activity: 2026-02-23 — Removed v1.3 milestone
+Status: Defining requirements
+Last activity: 2026-02-23 — Milestone v1.3 started
 
-Progress: All milestones complete
+Progress: [░░░░░░░░░░] 0% (requirements phase)
 
 ## Performance Metrics
 
