@@ -6,17 +6,17 @@ See: .planning/PROJECT.md (updated 2026-02-23)
 
 **Core value:** Developers can instantly see where they are in their GSD project, what to do next, and what remains - without leaving the terminal or parsing multiple markdown files.
 
-**Current focus:** v1.2 milestone archived — Planning next milestone
+**Current focus:** v1.3 Automatic NPM Package
 
 ## Current Position
 
-Milestone: v1.2 Architecture Refactoring — ARCHIVED 2026-02-23
-Phase: 6 (Replace custom parsers with gsd-tools.js integration)
-Plans: 3/3 complete
-Status: Milestone shipped and archived
-Last activity: 2026-02-23 — Archived v1.2 milestone to .planning/milestones/
+Milestone: v1.3 Automatic NPM Package
+Phase: Not started (defining requirements)
+Plan: —
+Status: Defining requirements
+Last activity: 2026-02-23 — Milestone v1.3 started
 
-Progress: [██████████] 100% (Phase 6 complete)
+Progress: [░░░░░░░░░░] 0% (requirements phase)
 
 ## Performance Metrics
 

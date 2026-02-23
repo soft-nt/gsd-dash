@@ -22,6 +22,17 @@
 - Built-in `node:test` test runner
 - ANSI escape codes for terminal formatting
 
+## Current Milestone: v1.3 Automatic NPM Package
+
+**Goal:** Make gsd-dash publishable to npm with automated CI/CD for distribution.
+
+**Target features:**
+- Publish to npm registry as "gsd-dash" at version 1.3.0
+- Support both global and local installation modes
+- GitHub Actions CI/CD with PR checks and release automation
+- Pre-publish validation (tests, build, linting)
+- Package configuration with proper file inclusion (dist/, README, LICENSE)
+
 ## What This Is
 
 An interactive terminal-based dashboard for GSD (get-shit-done) projects with keyboard-driven navigation and drill-down capabilities. It displays current status, roadmap progress, and remaining work with real-time auto-refresh. Users navigate with arrow keys or vim-style hjkl, drill down into phases to see wave details, and explore plans—all without leaving the terminal or parsing multiple markdown files.
@@ -54,7 +65,15 @@ Developers can instantly see where they are in their GSD project, what to do nex
 
 ### Active
 
-<!-- v1.3+ requirements will be defined in next milestone -->
+**v1.3 npm Package Distribution:**
+- [ ] Publish gsd-dash to npm registry at version 1.3.0
+- [ ] Support global installation (npm install -g gsd-dash)
+- [ ] Support local installation (project dependency)
+- [ ] GitHub Actions PR workflow (tests + build)
+- [ ] GitHub Actions release workflow (tests + build + lint + publish)
+- [ ] Linting infrastructure (ESLint)
+- [ ] Package file configuration (dist/, README, LICENSE)
+- [ ] Updated README with npm installation instructions
 
 ### Out of Scope
 
@@ -101,4 +120,4 @@ The GSD workflow uses phases, waves (execution units within phases), plans, and 
 | gsd-tools.js integration (v1.2) | Single source of truth with GSD, reduced maintenance | ✓ Good — 87.6% code reduction in data layer |
 
 ---
-*Last updated: 2026-02-23 after v1.2 milestone completion*
+*Last updated: 2026-02-23 after v1.3 milestone started*
