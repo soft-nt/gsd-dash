@@ -546,9 +546,17 @@ export function renderPhaseDetailView(
 
         const statusIcon = plan.completed ? green('✓') : yellow('○');
 
-        // Format multi-line summaries with proper indentation
-        const summaryLines = (plan.summary || '').split('\n');
-        const firstLine = summaryLines[0] || plan.planId;
+        // Extract first line (title) and Purpose section from summary
+        const summaryText = plan.summary || plan.planId;
+        const lines = summaryText.split('\n');
+        const firstLine = lines[0] || plan.planId;
+
+        // Extract Purpose section only
+        let purposeText = '';
+        const purposeMatch = summaryText.match(/Purpose:\s*([\s\S]*?)(?=\n\n(?:Output:|$)|$)/i);
+        if (purposeMatch) {
+          purposeText = purposeMatch[1].trim();
+        }
 
         // Main plan line
         const planText = `${statusIcon} ${plan.planId}: ${firstLine}`;
@@ -560,16 +568,18 @@ export function renderPhaseDetailView(
         }
         sections.push(formattedText);
 
-        // Continuation lines (Purpose, Output, etc.) with extra indentation
-        for (let i = 1; i < summaryLines.length; i++) {
-          const line = summaryLines[i].trim();
-          if (line) {
-            const indentedLine = `          ${line}`;
-            sections.push(plan.completed ? dim(indentedLine) : indentedLine);
-          } else {
-            // Preserve blank lines
-            sections.push('');
+        // Show Purpose only when selected
+        if (isSelected && purposeText) {
+          sections.push('');
+          const purposeLines = purposeText.split('\n');
+          for (const line of purposeLines) {
+            const trimmedLine = line.trim();
+            if (trimmedLine) {
+              const indentedLine = `          ${trimmedLine}`;
+              sections.push(plan.completed ? dim(indentedLine) : indentedLine);
+            }
           }
+          sections.push('');
         }
 
         itemIndex++;
