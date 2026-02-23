@@ -71,6 +71,7 @@ export interface PhaseInfo {
   readonly plansTotal: number;
   readonly plansComplete: number;
   readonly plans: readonly PlanEntry[];
+  readonly milestone?: string; // e.g., "v1.0 MVP", "v1.1 Enhanced Detail Views"
 }
 
 /**

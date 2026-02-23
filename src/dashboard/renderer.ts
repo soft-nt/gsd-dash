@@ -120,7 +120,7 @@ function renderProgress(data: DashboardData): string {
 }
 
 /**
- * Renders the completed phases section.
+ * Renders the completed phases section grouped by milestone.
  */
 function renderCompletedPhases(data: DashboardData): string {
   const lines: string[] = [];
@@ -133,21 +133,37 @@ function renderCompletedPhases(data: DashboardData): string {
   if (completedPhases.length === 0) {
     lines.push(`  ${dim('No phases completed yet')}`);
   } else {
+    // Group phases by milestone
+    const phasesByMilestone = new Map<string, typeof completedPhases>();
     for (const phase of completedPhases) {
-      const status = green('✓');
-      lines.push(
-        `  ${status} Phase ${phase.number}: ${bold(phase.name)}`
-      );
-
-      if (phase.goal) {
-        lines.push(`    ${dim(phase.goal)}`);
+      const milestone = phase.milestone || 'Unknown';
+      if (!phasesByMilestone.has(milestone)) {
+        phasesByMilestone.set(milestone, []);
       }
+      phasesByMilestone.get(milestone)!.push(phase);
+    }
 
-      // Show plan count
-      const planCount = phase.plansTotal ?? phase.plans.length;
-      const completedCount = phase.plansComplete ?? phase.plans.filter((p) => p.completed).length;
-      lines.push(`    Plans: ${green(completedCount.toString())}/${planCount}`);
+    // Render each milestone group
+    for (const [milestone, phases] of phasesByMilestone.entries()) {
+      lines.push(`  ${bold(milestone)}`);
       lines.push('');
+
+      for (const phase of phases) {
+        const status = green('✓');
+        lines.push(
+          `    ${status} Phase ${phase.number}: ${bold(phase.name)}`
+        );
+
+        if (phase.goal) {
+          lines.push(`      ${dim(phase.goal)}`);
+        }
+
+        // Show plan count
+        const planCount = phase.plansTotal ?? phase.plans.length;
+        const completedCount = phase.plansComplete ?? phase.plans.filter((p) => p.completed).length;
+        lines.push(`      Plans: ${green(completedCount.toString())}/${planCount}`);
+        lines.push('');
+      }
     }
   }
 

@@ -24,6 +24,7 @@ export interface NavigableItem {
   readonly metadata?: {
     phaseNumber?: number;
     wave?: number;
+    milestone?: string;
   };
 }
 
@@ -93,7 +94,10 @@ export function extractNavigableItems(data: DashboardData): NavigableItem[] {
       id: `phase-${phase.number}`,
       type: 'phase',
       label: `${status} Phase ${phase.number}: ${phase.name} (${plansInfo})`,
-      metadata: { phaseNumber: phase.number },
+      metadata: {
+        phaseNumber: phase.number,
+        milestone: phase.milestone,
+      },
     });
   }
 
@@ -298,7 +302,7 @@ function renderProgress(data: DashboardData): string {
 }
 
 /**
- * Renders all phases section with interactive selection.
+ * Renders all phases section with interactive selection, grouped by milestone.
  */
 function renderAllPhasesInteractive(
   data: DashboardData,
@@ -315,22 +319,39 @@ function renderAllPhasesInteractive(
     return lines.join('\n');
   }
 
-  // Render each phase as a selectable item
+  // Group items by milestone
+  const itemsByMilestone = new Map<string, { item: NavigableItem; index: number }[]>();
   navigableItems.forEach((item, idx) => {
-    const isSelected = idx === selection.selectedIndex;
-
-    // Apply selection highlighting
-    let formattedText: string;
-    if (isSelected) {
-      // Highlight selected item with "►" prefix and green color
-      formattedText = `  ${green('►')} ${green(item.label)}`;
-    } else {
-      // Unselected items show normally
-      formattedText = `    ${item.label}`;
+    const milestone = item.metadata?.milestone || 'Unknown';
+    if (!itemsByMilestone.has(milestone)) {
+      itemsByMilestone.set(milestone, []);
     }
-
-    lines.push(formattedText);
+    itemsByMilestone.get(milestone)!.push({ item, index: idx });
   });
+
+  // Render each milestone group
+  for (const [milestone, items] of itemsByMilestone.entries()) {
+    lines.push(`  ${bold(milestone)}`);
+    lines.push('');
+
+    items.forEach(({ item, index }) => {
+      const isSelected = index === selection.selectedIndex;
+
+      // Apply selection highlighting
+      let formattedText: string;
+      if (isSelected) {
+        // Highlight selected item with "►" prefix and green color
+        formattedText = `    ${green('►')} ${green(item.label)}`;
+      } else {
+        // Unselected items show normally
+        formattedText = `      ${item.label}`;
+      }
+
+      lines.push(formattedText);
+    });
+
+    lines.push('');
+  }
 
   return lines.join('\n');
 }

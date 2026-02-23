@@ -34,6 +34,24 @@ import type {
 } from '../dashboard/types.js';
 
 /**
+ * Determines milestone name from phase number.
+ * Maps phases to their milestone versions based on roadmap structure.
+ *
+ * @param phaseNumber - Phase number
+ * @returns Milestone name (e.g., "v1.0 MVP")
+ */
+function getMilestoneForPhase(phaseNumber: number): string {
+  if (phaseNumber >= 1 && phaseNumber <= 4) {
+    return 'v1.0 MVP';
+  } else if (phaseNumber === 5) {
+    return 'v1.1 Enhanced Detail Views';
+  } else if (phaseNumber === 6) {
+    return 'v1.2 Architecture Refactoring';
+  }
+  return 'Unknown';
+}
+
+/**
  * Adapts gsd-tools.js roadmap phases to PhaseInfo format.
  *
  * Transforms GsdPhase objects into the PhaseInfo structure expected by
@@ -47,9 +65,10 @@ export function adaptRoadmapPhases(gsdRoadmap: GsdToolsRoadmap): PhaseInfo[] {
   return gsdRoadmap.phases.map((gsdPhase: GsdPhase): PhaseInfo => {
     // Strip trailing status text from name (e.g., "— completed 2026-02-22")
     const cleanName = gsdPhase.name.replace(/\s*—.*$/, '').trim();
+    const phaseNumber = parseInt(gsdPhase.number, 10);
 
     return {
-      number: parseInt(gsdPhase.number, 10),
+      number: phaseNumber,
       name: cleanName,
       goal: gsdPhase.goal || '',
       completed: gsdPhase.disk_status === 'complete',
@@ -58,6 +77,7 @@ export function adaptRoadmapPhases(gsdRoadmap: GsdToolsRoadmap): PhaseInfo[] {
       plansTotal: gsdPhase.plan_count,
       plansComplete: gsdPhase.summary_count,
       plans: [], // Loaded separately via phase-plan-index
+      milestone: getMilestoneForPhase(phaseNumber),
     };
   });
 }
@@ -418,6 +438,7 @@ function mergePhases(gsdPhases: PhaseInfo[], diskPhases: PhaseScanResult[]): Pha
         plansTotal,
         plansComplete,
         plans: [], // Will be loaded via phase-plan-index
+        milestone: getMilestoneForPhase(phaseNum),
       });
     }
   }
