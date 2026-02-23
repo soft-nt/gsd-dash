@@ -27,6 +27,10 @@ export function renderDashboard(data: DashboardData): string {
   sections.push(renderProgress(data));
   sections.push('');
 
+  // Completed Phases section
+  sections.push(renderCompletedPhases(data));
+  sections.push('');
+
   // Current Phase section (wave display)
   sections.push(renderCurrentPhase(data));
   sections.push('');
@@ -111,6 +115,41 @@ function renderProgress(data: DashboardData): string {
   lines.push(
     `  Requirements:  ${green(data.requirements.completed.toString())}/${dim(data.requirements.total.toString())} done`
   );
+
+  return lines.join('\n');
+}
+
+/**
+ * Renders the completed phases section.
+ */
+function renderCompletedPhases(data: DashboardData): string {
+  const lines: string[] = [];
+
+  lines.push(sectionHeader('Completed Phases'));
+  lines.push('');
+
+  const completedPhases = data.roadmap.phases.filter((p) => p.completed);
+
+  if (completedPhases.length === 0) {
+    lines.push(`  ${dim('No phases completed yet')}`);
+  } else {
+    for (const phase of completedPhases) {
+      const status = green('✓');
+      lines.push(
+        `  ${status} Phase ${phase.number}: ${bold(phase.name)}`
+      );
+
+      if (phase.goal) {
+        lines.push(`    ${dim(phase.goal)}`);
+      }
+
+      // Show plan count
+      const planCount = phase.plansTotal ?? phase.plans.length;
+      const completedCount = phase.plansComplete ?? phase.plans.filter((p) => p.completed).length;
+      lines.push(`    Plans: ${green(completedCount.toString())}/${planCount}`);
+      lines.push('');
+    }
+  }
 
   return lines.join('\n');
 }
