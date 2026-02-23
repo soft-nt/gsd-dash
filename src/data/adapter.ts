@@ -94,6 +94,7 @@ export function adaptRoadmapPhases(gsdRoadmap: GsdToolsRoadmap): PhaseInfo[] {
 export function parseStateContent(content: string): ProjectState {
   // Regex patterns for parsing STATE.md content
   const PHASE_PATTERN = /Phase:\s*(\d+)\s*of\s*(\d+)\s*\(([^)]+)\)/;
+  const MILESTONE_COMPLETION_PATTERN = /Phase:\s*All phases complete\s*\((\d+)(?:-(\d+))?\)/;
   const PLAN_PATTERN = /Plan:\s*(\d+)\s*of\s*(\d+)\s*(complete)?/;
   const STATUS_PATTERN = /Status:\s*(.+)/;
   const PROGRESS_PATTERN = /(\d+)%/;
@@ -112,12 +113,25 @@ export function parseStateContent(content: string): ProjectState {
   let lastActivity = 'Unknown';
 
   for (const line of lines) {
-    // Parse phase information
+    // Parse phase information - try standard format first
     const phaseMatch = line.match(PHASE_PATTERN);
     if (phaseMatch) {
       currentPhase = parseInt(phaseMatch[1], 10);
       totalPhases = parseInt(phaseMatch[2], 10);
       phaseName = phaseMatch[3].trim();
+      continue;
+    }
+
+    // Try milestone completion format: "Phase: All phases complete (1-6)" or "Phase: All phases complete (6)"
+    const milestoneMatch = line.match(MILESTONE_COMPLETION_PATTERN);
+    if (milestoneMatch) {
+      const startPhase = parseInt(milestoneMatch[1], 10);
+      const endPhase = milestoneMatch[2] ? parseInt(milestoneMatch[2], 10) : startPhase;
+
+      // Set currentPhase to the last phase in the range
+      currentPhase = endPhase;
+      totalPhases = endPhase;
+      phaseName = 'All phases complete';
       continue;
     }
 
