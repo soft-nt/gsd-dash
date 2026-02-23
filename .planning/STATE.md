@@ -6,17 +6,17 @@ See: .planning/PROJECT.md (updated 2026-02-23)
 
 **Core value:** Developers can instantly see where they are in their GSD project, what to do next, and what remains - without leaving the terminal or parsing multiple markdown files.
 
-**Current focus:** v1.3 CI/CD Pipeline for NPM Distribution
+**Current focus:** Planning next milestone
 
 ## Current Position
 
-Milestone: v1.3 CI/CD Pipeline for NPM Distribution
-Phase: Phase 7 - Package Configuration
+Milestone: v1.2 Architecture Refactoring (completed)
+Phase: All phases complete (1-6)
 Plan: —
-Status: Ready for planning
-Last activity: 2026-02-23 — Roadmap created with 4 phases, 23 requirements mapped
+Status: Awaiting next milestone definition
+Last activity: 2026-02-23 — v1.3 milestone removed
 
-Progress: [██░░░░░░░░] 60% complete (6 of 10 phases shipped in v1.0-v1.2)
+Progress: [██████████] 100% complete (all 6 phases shipped in v1.0-v1.2)
 
 ## Performance Metrics
 
@@ -37,12 +37,6 @@ Progress: [██░░░░░░░░] 60% complete (6 of 10 phases shipped 
 - Average duration: 4.3 min per plan
 - Milestone duration: 13 minutes
 - Last plan: 06-03 (complete cutover to gsd-tools adapter)
-
-**v1.3 Milestone (In Progress):**
-- Total plans completed: 0
-- Phases: 4 (7, 8, 9, 10)
-- Requirements: 23 (100% mapped)
-- Phases complete: 0/4
 
 ## Accumulated Context
 
@@ -86,24 +80,11 @@ None yet.
 
 ### Roadmap Evolution
 
-**v1.3 Milestone:**
-- Phase 7: Package Configuration (5 requirements - PKG-01 to PKG-05)
-- Phase 8: CI/CD PR Checks (4 requirements - CICD-01 to CICD-04)
-- Phase 9: CI/CD Publishing & Installation (9 requirements - CICD-05 to CICD-09, INST-01 to INST-04)
-- Phase 10: Documentation (5 requirements - DOCS-01 to DOCS-05)
-
-**Phase structure rationale:**
-- Phase 7 establishes npm package foundation (metadata, files, binary entry)
-- Phase 8 creates PR safety net (automated tests prevent broken merges)
-- Phase 9 combines publishing automation with installation verification (tightly coupled - can't test real install without npm publishing)
-- Phase 10 documents installation process after validation
+No active roadmap. All phases from v1.0, v1.1, and v1.2 milestones are complete.
 
 ### Blockers/Concerns
 
-**v1.3 Milestone:**
-- ⚠️ Need to verify npm package name "gsd-dash" is available before Phase 9
-- ⚠️ Need to configure NPM_TOKEN secret in GitHub repository settings before Phase 9
-- ⚠️ Need to ensure GitHub Actions are enabled in repository before Phase 8
+None currently.
 
 **Phase 6 - gsd-tools.js Integration (RESOLVED):**
 - Issue: gsd-tools.js missing state-snapshot and phase-plan-index commands
@@ -124,12 +105,10 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-02-23 (v1.3 milestone roadmap creation)
-Stopped at: Roadmap created with 4 phases (7-10), 23 requirements mapped, 100% coverage achieved
-Resume with: Ready to plan Phase 7 (Package Configuration) - use `/gsd:plan-phase 7`
+Last session: 2026-02-23 (v1.3 milestone removed)
+Stopped at: All current milestones complete, awaiting next milestone definition
+Resume with: Define next milestone with `/gsd:new-milestone` or explore future features
 
 **Next actions:**
-1. Plan Phase 7: Package Configuration
-2. Execute Phase 7 plans (package.json updates, files field, bin configuration)
-3. Plan Phase 8: CI/CD PR Checks
-4. Continue through Phases 9-10
+1. Define next milestone and create roadmap
+2. Or: Pause development and use the completed dashboard
