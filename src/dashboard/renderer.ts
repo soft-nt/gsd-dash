@@ -149,7 +149,11 @@ function renderCompletedPhases(data: DashboardData): string {
       const allComplete = phases.every(p => p.completed);
       const milestoneStatus = allComplete ? green('✓') : yellow('○');
 
-      lines.push(`  ${milestoneStatus} ${bold(milestone)}`);
+      // Check if milestone is archived
+      const isArchived = data.archivedMilestones.has(milestone);
+      const archiveLabel = isArchived ? dim(' (archived)') : '';
+
+      lines.push(`  ${milestoneStatus} ${bold(milestone)}${archiveLabel}`);
       lines.push('');
 
       for (const phase of phases) {

@@ -361,6 +361,7 @@ function createMockData(overrides: Partial<DashboardDataRaw> = {}): DashboardDat
     phaseScans: overrides.phaseScans ?? [],
     currentPhaseWaves: overrides.currentPhaseWaves ?? [],
     phaseWaves: overrides.phaseWaves ?? new Map(),
+    archivedMilestones: overrides.archivedMilestones ?? new Set(),
   };
 }
 
@@ -401,4 +402,5 @@ interface DashboardDataRaw {
   phaseScans?: readonly any[];
   currentPhaseWaves?: WaveGroup[];
   phaseWaves?: ReadonlyMap<number, readonly WaveGroup[]>;
+  archivedMilestones?: ReadonlySet<string>;
 }

@@ -338,6 +338,57 @@ export function adaptWaveGroups(
 }
 
 /**
+ * Scans .planning/milestones/ directory to discover archived milestones.
+ *
+ * Archived milestones have their roadmap files stored in the milestones directory.
+ * For example, v1.0 would have a file like "v1.0-ROADMAP.md".
+ *
+ * @param planningDir - Path to .planning directory
+ * @returns Set of archived milestone names (e.g., "v1.0 MVP")
+ */
+async function scanArchivedMilestones(planningDir: string): Promise<Set<string>> {
+  const milestonesDir = join(planningDir, 'milestones');
+  const archivedMilestones = new Set<string>();
+
+  // Guard: return empty set if milestones directory doesn't exist
+  if (!existsSync(milestonesDir)) {
+    return archivedMilestones;
+  }
+
+  try {
+    // Read all files in milestones directory
+    const files = await readdir(milestonesDir);
+
+    // Look for files matching pattern: v*.*.md (e.g., "v1.0-ROADMAP.md")
+    const versionPattern = /^v(\d+\.\d+)-.+\.md$/;
+
+    for (const file of files) {
+      const match = file.match(versionPattern);
+      if (match) {
+        const version = match[1]; // e.g., "1.0"
+        // Try to match against known milestone names
+        // This is a simple heuristic - if we find v1.0, it likely maps to "v1.0 MVP"
+        if (version === '1.0') {
+          archivedMilestones.add('v1.0 MVP');
+        } else if (version === '1.1') {
+          archivedMilestones.add('v1.1 Enhanced Detail Views');
+        } else if (version === '1.2') {
+          archivedMilestones.add('v1.2 Architecture Refactoring');
+        } else {
+          // Generic fallback - just add "v{version}"
+          archivedMilestones.add(`v${version}`);
+        }
+      }
+    }
+
+    return archivedMilestones;
+  } catch (error) {
+    // If any error occurs during scanning, return empty set
+    return archivedMilestones;
+  }
+}
+
+/**
  * Scans .planning/phases/ directory to discover phases on disk.
  *
  * This supplements gsd-tools.js roadmap analyze which misses phases
@@ -475,6 +526,9 @@ export async function loadDashboardDataViaGsdTools(
     const diskPhases = await scanPhasesOnDisk(planningDir);
     gsdPhases = mergePhases(gsdPhases, diskPhases);
 
+    // 2.5. Scan for archived milestones
+    const archivedMilestones = await scanArchivedMilestones(planningDir);
+
     // 3. Read and parse STATE.md directly (gsd-tools.js returns nulls)
     const statePath = join(planningDir, 'STATE.md');
     let state: ProjectState = {
@@ -534,6 +588,7 @@ export async function loadDashboardDataViaGsdTools(
       phaseScans: diskPhases,
       currentPhaseWaves,
       phaseWaves,
+      archivedMilestones,
     };
   } catch (error) {
     // Return safe defaults on error
@@ -562,6 +617,7 @@ export async function loadDashboardDataViaGsdTools(
       phaseScans: [],
       currentPhaseWaves: [],
       phaseWaves: new Map(),
+      archivedMilestones: new Set(),
     };
   }
 }

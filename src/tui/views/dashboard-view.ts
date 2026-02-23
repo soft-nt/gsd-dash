@@ -339,7 +339,11 @@ function renderAllPhasesInteractive(
     const allComplete = phasesInMilestone.length > 0 && phasesInMilestone.every(p => p.completed);
     const milestoneStatus = allComplete ? green('✓') : yellow('○');
 
-    lines.push(`  ${milestoneStatus} ${bold(milestone)}`);
+    // Check if milestone is archived
+    const isArchived = data.archivedMilestones.has(milestone);
+    const archiveLabel = isArchived ? dim(' (archived)') : '';
+
+    lines.push(`  ${milestoneStatus} ${bold(milestone)}${archiveLabel}`);
     lines.push('');
 
     items.forEach(({ item, index }) => {
