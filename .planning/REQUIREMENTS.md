@@ -71,39 +71,45 @@ Deferred to v1.4 or later.
 
 ## Traceability
 
-Mapping requirements to phases. To be populated during roadmap creation.
+Mapping requirements to phases for v1.3 milestone.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| PKG-01 | TBD | Pending |
-| PKG-02 | TBD | Pending |
-| PKG-03 | TBD | Pending |
-| PKG-04 | TBD | Pending |
-| PKG-05 | TBD | Pending |
-| INST-01 | TBD | Pending |
-| INST-02 | TBD | Pending |
-| INST-03 | TBD | Pending |
-| INST-04 | TBD | Pending |
-| CICD-01 | TBD | Pending |
-| CICD-02 | TBD | Pending |
-| CICD-03 | TBD | Pending |
-| CICD-04 | TBD | Pending |
-| CICD-05 | TBD | Pending |
-| CICD-06 | TBD | Pending |
-| CICD-07 | TBD | Pending |
-| CICD-08 | TBD | Pending |
-| CICD-09 | TBD | Pending |
-| DOCS-01 | TBD | Pending |
-| DOCS-02 | TBD | Pending |
-| DOCS-03 | TBD | Pending |
-| DOCS-04 | TBD | Pending |
-| DOCS-05 | TBD | Pending |
+| PKG-01 | Phase 7 | Pending |
+| PKG-02 | Phase 7 | Pending |
+| PKG-03 | Phase 7 | Pending |
+| PKG-04 | Phase 7 | Pending |
+| PKG-05 | Phase 7 | Pending |
+| CICD-01 | Phase 8 | Pending |
+| CICD-02 | Phase 8 | Pending |
+| CICD-03 | Phase 8 | Pending |
+| CICD-04 | Phase 8 | Pending |
+| CICD-05 | Phase 9 | Pending |
+| CICD-06 | Phase 9 | Pending |
+| CICD-07 | Phase 9 | Pending |
+| CICD-08 | Phase 9 | Pending |
+| CICD-09 | Phase 9 | Pending |
+| INST-01 | Phase 9 | Pending |
+| INST-02 | Phase 9 | Pending |
+| INST-03 | Phase 9 | Pending |
+| INST-04 | Phase 9 | Pending |
+| DOCS-01 | Phase 10 | Pending |
+| DOCS-02 | Phase 10 | Pending |
+| DOCS-03 | Phase 10 | Pending |
+| DOCS-04 | Phase 10 | Pending |
+| DOCS-05 | Phase 10 | Pending |
 
 **Coverage:**
-- v1.3 requirements: 19 total
-- Mapped to phases: 0 (roadmap not yet created)
-- Unmapped: 19 ⚠️
+- v1.3 requirements: 23 total
+- Mapped to phases: 23/23 (100% ✓)
+- Unmapped: 0
+
+**Phase breakdown:**
+- Phase 7 (Package Configuration): 5 requirements
+- Phase 8 (CI/CD PR Checks): 4 requirements
+- Phase 9 (CI/CD Publishing & Installation): 9 requirements
+- Phase 10 (Documentation): 5 requirements
 
 ---
 *Requirements defined: 2026-02-23*
-*Last updated: 2026-02-23 after initial definition*
+*Last updated: 2026-02-23 (v1.3 phase mappings added, 100% coverage achieved)*
