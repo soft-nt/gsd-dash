@@ -571,14 +571,33 @@ export function renderPhaseDetailView(
         // Show Purpose only when selected
         if (isSelected && purposeText) {
           sections.push('');
-          const purposeLines = purposeText.split('\n');
-          for (const line of purposeLines) {
-            const trimmedLine = line.trim();
-            if (trimmedLine) {
-              const indentedLine = `          ${trimmedLine}`;
-              sections.push(plan.completed ? dim(indentedLine) : indentedLine);
+
+          // Word wrap the purpose text to fit terminal width
+          const maxWidth = 70; // Maximum characters per line
+          const indent = '          '; // 10 spaces
+          const words = purposeText.split(/\s+/);
+          let currentLine = '';
+
+          for (const word of words) {
+            const testLine = currentLine ? `${currentLine} ${word}` : word;
+            if (testLine.length <= maxWidth) {
+              currentLine = testLine;
+            } else {
+              // Output current line and start new one
+              if (currentLine) {
+                const indentedLine = `${indent}${currentLine}`;
+                sections.push(plan.completed ? dim(indentedLine) : indentedLine);
+              }
+              currentLine = word;
             }
           }
+
+          // Output final line
+          if (currentLine) {
+            const indentedLine = `${indent}${currentLine}`;
+            sections.push(plan.completed ? dim(indentedLine) : indentedLine);
+          }
+
           sections.push('');
         }
 
