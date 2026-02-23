@@ -86,6 +86,12 @@ No active roadmap. All phases from v1.0, v1.1, and v1.2 milestones are complete.
 
 None currently.
 
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Directory |
+|---|-------------|------|--------|-----------|
+| 1 | the progress is not showing relevant info  Phases:        6/0 complete Plans:         0/0 complete (current phase) Requirements:  0/0 done | 2026-02-23 | 8130b98 | [1-the-progress-is-not-showing-relevant-inf](./quick/1-the-progress-is-not-showing-relevant-inf/) |
+
 **Phase 6 - gsd-tools.js Integration (RESOLVED):**
 - Issue: gsd-tools.js missing state-snapshot and phase-plan-index commands
 - Resolution: Implemented direct parsing in adapter (pragmatic solution)
@@ -105,7 +111,8 @@ None currently.
 
 ## Session Continuity
 
-Last session: 2026-02-23 (v1.3 milestone removed)
+Last session: 2026-02-23
+Last activity: 2026-02-23 - Completed quick task 1: the progress is not showing relevant info  Phases:        6/0 complete Plans:         0/0 complete (current phase) Requirements:  0/0 done
 Stopped at: All current milestones complete, awaiting next milestone definition
 Resume with: Define next milestone with `/gsd:new-milestone` or explore future features
 
