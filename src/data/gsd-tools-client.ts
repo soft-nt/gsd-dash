@@ -244,25 +244,47 @@ export function getPhasePlanIndex(projectDir: string, phaseNumber: number): GsdP
   const phaseStr = phaseNumber.toString().padStart(2, '0');
 
   try {
-    // Find phase directory by scanning .planning/phases/
+    let phasePath: string | null = null;
+
+    // First, try to find phase in active .planning/phases/
     const phasesDir = join(projectDir, '.planning/phases');
-    if (!existsSync(phasesDir)) {
-      return {
-        phase: phaseStr,
-        plans: [],
-        waves: {},
-        incomplete: [],
-        has_checkpoints: false,
-      };
+    if (existsSync(phasesDir)) {
+      const entries = readdirSync(phasesDir, { withFileTypes: true });
+      const phaseDir = entries.find(
+        e => e.isDirectory() && e.name.startsWith(`${phaseStr}-`)
+      );
+      if (phaseDir) {
+        phasePath = join(phasesDir, phaseDir.name);
+      }
     }
 
-    // Find directory matching phase number (e.g., '02-file-parsing-engine')
-    const entries = readdirSync(phasesDir, { withFileTypes: true });
-    const phaseDir = entries.find(
-      e => e.isDirectory() && e.name.startsWith(`${phaseStr}-`)
-    );
+    // If not found in active phases, search archived phases in .planning/milestones/v*-phases/
+    if (!phasePath) {
+      const milestonesDir = join(projectDir, '.planning/milestones');
+      if (existsSync(milestonesDir)) {
+        const entries = readdirSync(milestonesDir, { withFileTypes: true });
+        const archivePattern = /^v[\d.]+-phases$/;
+        const archiveDirs = entries.filter(
+          e => e.isDirectory() && archivePattern.test(e.name)
+        );
 
-    if (!phaseDir) {
+        // Search each archive directory for the phase
+        for (const archiveDir of archiveDirs) {
+          const archivePath = join(milestonesDir, archiveDir.name);
+          const archiveEntries = readdirSync(archivePath, { withFileTypes: true });
+          const phaseDir = archiveEntries.find(
+            e => e.isDirectory() && e.name.startsWith(`${phaseStr}-`)
+          );
+          if (phaseDir) {
+            phasePath = join(archivePath, phaseDir.name);
+            break;
+          }
+        }
+      }
+    }
+
+    // If phase not found anywhere, return empty index
+    if (!phasePath) {
       return {
         phase: phaseStr,
         plans: [],
@@ -273,7 +295,6 @@ export function getPhasePlanIndex(projectDir: string, phaseNumber: number): GsdP
     }
 
     // Scan phase directory for plans
-    const phasePath = join(phasesDir, phaseDir.name);
     const plans = scanPhasePlans(phasePath, phaseStr);
 
     // Build waves map
