@@ -80,33 +80,33 @@ Mapping requirements to phases.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
+| PKG-01 | Phase 7 | Pending |
+| PKG-02 | Phase 7 | Pending |
+| PKG-03 | Phase 7 | Pending |
+| PKG-04 | Phase 7 | Pending |
+| PKG-05 | Phase 7 | Pending |
+| PKG-06 | Phase 7 | Pending |
+| PKG-07 | Phase 7 | Pending |
 | QUAL-01 | Phase 7 | Pending |
 | QUAL-02 | Phase 7 | Pending |
 | QUAL-03 | Phase 7 | Pending |
 | QUAL-04 | Phase 7 | Pending |
-| PKG-01 | Phase 8 | Pending |
-| PKG-02 | Phase 8 | Pending |
-| PKG-03 | Phase 8 | Pending |
-| PKG-04 | Phase 8 | Pending |
-| PKG-05 | Phase 8 | Pending |
-| PKG-06 | Phase 8 | Pending |
-| PKG-07 | Phase 8 | Pending |
-| CICD-01 | Phase 9 | Pending |
-| CICD-02 | Phase 9 | Pending |
-| CICD-03 | Phase 9 | Pending |
-| CICD-04 | Phase 9 | Pending |
-| CICD-05 | Phase 9 | Pending |
-| CICD-06 | Phase 9 | Pending |
-| CICD-07 | Phase 9 | Pending |
-| CICD-08 | Phase 9 | Pending |
-| CICD-09 | Phase 9 | Pending |
-| CICD-10 | Phase 9 | Pending |
-| CICD-11 | Phase 9 | Pending |
-| DOCS-01 | Phase 10 | Pending |
-| DOCS-02 | Phase 10 | Pending |
-| DOCS-03 | Phase 10 | Pending |
-| DOCS-04 | Phase 10 | Pending |
-| DOCS-05 | Phase 10 | Pending |
+| CICD-01 | Phase 8 | Pending |
+| CICD-02 | Phase 8 | Pending |
+| CICD-03 | Phase 8 | Pending |
+| CICD-04 | Phase 8 | Pending |
+| CICD-05 | Phase 8 | Pending |
+| CICD-06 | Phase 8 | Pending |
+| CICD-07 | Phase 8 | Pending |
+| CICD-08 | Phase 8 | Pending |
+| CICD-09 | Phase 8 | Pending |
+| CICD-10 | Phase 8 | Pending |
+| CICD-11 | Phase 8 | Pending |
+| DOCS-01 | Phase 9 | Pending |
+| DOCS-02 | Phase 9 | Pending |
+| DOCS-03 | Phase 9 | Pending |
+| DOCS-04 | Phase 9 | Pending |
+| DOCS-05 | Phase 9 | Pending |
 
 **Coverage:**
 - v1.3 requirements: 25 total
