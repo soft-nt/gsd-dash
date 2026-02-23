@@ -12,10 +12,12 @@
 import { execSync } from 'node:child_process';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import type {
   GsdToolsRoadmap,
   GsdStateSnapshot,
   GsdPhasePlanIndex,
+  GsdPlan,
 } from './gsd-tools-types.js';
 
 /**
@@ -136,27 +138,175 @@ export function getStateSnapshot(projectDir: string): GsdStateSnapshot {
 }
 
 /**
+ * Scans a phase directory and extracts plan information from PLAN.md files
+ *
+ * @param phaseDir - Path to phase directory
+ * @param phaseNumber - Phase number string (e.g., '02')
+ * @returns Array of GsdPlan objects
+ */
+function scanPhasePlans(phaseDir: string, phaseNumber: string): GsdPlan[] {
+  const plans: GsdPlan[] = [];
+
+  try {
+    if (!existsSync(phaseDir)) {
+      return plans;
+    }
+
+    const files = readdirSync(phaseDir);
+    const planFiles = files.filter(f => f.match(/^\d{2}-\d{2}-PLAN\.md$/));
+
+    for (const planFile of planFiles) {
+      // Extract plan ID from filename (e.g., '02-01' from '02-01-PLAN.md')
+      const planId = planFile.replace('-PLAN.md', '');
+      const [, planNum] = planId.split('-');
+
+      // Read PLAN.md to extract wave and objective
+      const planPath = join(phaseDir, planFile);
+      const content = readFileSync(planPath, 'utf-8');
+
+      // Extract wave number from frontmatter
+      let wave = 1;
+      const waveMatch = content.match(/^wave:\s*(\d+)/m);
+      if (waveMatch) {
+        wave = parseInt(waveMatch[1], 10);
+      }
+
+      // Extract objective from <objective> section
+      let objective: string | null = null;
+      const objectiveMatch = content.match(/<objective>\s*([\s\S]*?)\s*<\/objective>/);
+      if (objectiveMatch) {
+        objective = objectiveMatch[1].trim();
+      }
+
+      // Extract autonomous flag from frontmatter
+      let autonomous = false;
+      const autonomousMatch = content.match(/^autonomous:\s*(true|false)/m);
+      if (autonomousMatch) {
+        autonomous = autonomousMatch[1] === 'true';
+      }
+
+      // Extract files_modified from frontmatter
+      const filesModified: string[] = [];
+      const filesMatch = content.match(/^files:\s*\[([\s\S]*?)\]/m);
+      if (filesMatch) {
+        const filesList = filesMatch[1]
+          .split(',')
+          .map(f => f.trim().replace(/["']/g, ''))
+          .filter(f => f.length > 0);
+        filesModified.push(...filesList);
+      }
+
+      // Extract task count from tasks section
+      let taskCount = 0;
+      const tasksMatch = content.match(/^## Tasks\s*([\s\S]*?)(?=^##|\n$)/m);
+      if (tasksMatch) {
+        const taskLines = tasksMatch[1].match(/^- \[/gm);
+        if (taskLines) {
+          taskCount = taskLines.length;
+        }
+      }
+
+      // Check if summary exists
+      const summaryFile = planFile.replace('-PLAN.md', '-SUMMARY.md');
+      const hasSummary = files.includes(summaryFile);
+
+      plans.push({
+        id: planId,
+        wave,
+        autonomous,
+        objective,
+        files_modified: filesModified,
+        task_count: taskCount,
+        has_summary: hasSummary,
+      });
+    }
+
+    // Sort plans by ID
+    plans.sort((a, b) => a.id.localeCompare(b.id));
+
+    return plans;
+  } catch (error) {
+    return plans;
+  }
+}
+
+/**
  * Get plan index for a specific phase with wave groupings
  *
  * NOTE: gsd-tools.js does not have a phase-plan-index command yet.
- * This function returns empty index until the command is implemented.
- * TODO: Implement phase scanning or wait for gsd-tools.js phase-plan-index command
- *
- * Executes: node gsd-tools.js phase-plan-index <phase> (NOT YET IMPLEMENTED)
+ * This implementation scans the phase directory directly to build the index.
  *
  * @param projectDir - Directory containing .planning/ folder
  * @param phaseNumber - Phase number (e.g., 1, 2, 3)
  * @returns Plans grouped by wave with completion status
  */
 export function getPhasePlanIndex(projectDir: string, phaseNumber: number): GsdPhasePlanIndex {
-  // TEMPORARY: phase-plan-index command doesn't exist yet.
-  // Return empty plan index until command is added or we implement scanning here.
   const phaseStr = phaseNumber.toString().padStart(2, '0');
-  return {
-    phase: phaseStr,
-    plans: [],
-    waves: {},
-    incomplete: [],
-    has_checkpoints: false,
-  };
+
+  try {
+    // Find phase directory by scanning .planning/phases/
+    const phasesDir = join(projectDir, '.planning/phases');
+    if (!existsSync(phasesDir)) {
+      return {
+        phase: phaseStr,
+        plans: [],
+        waves: {},
+        incomplete: [],
+        has_checkpoints: false,
+      };
+    }
+
+    // Find directory matching phase number (e.g., '02-file-parsing-engine')
+    const entries = readdirSync(phasesDir, { withFileTypes: true });
+    const phaseDir = entries.find(
+      e => e.isDirectory() && e.name.startsWith(`${phaseStr}-`)
+    );
+
+    if (!phaseDir) {
+      return {
+        phase: phaseStr,
+        plans: [],
+        waves: {},
+        incomplete: [],
+        has_checkpoints: false,
+      };
+    }
+
+    // Scan phase directory for plans
+    const phasePath = join(phasesDir, phaseDir.name);
+    const plans = scanPhasePlans(phasePath, phaseStr);
+
+    // Build waves map
+    const waves: Record<string, string[]> = {};
+    const incomplete: string[] = [];
+
+    for (const plan of plans) {
+      const waveKey = plan.wave.toString();
+      if (!waves[waveKey]) {
+        waves[waveKey] = [];
+      }
+      waves[waveKey].push(plan.id);
+
+      if (!plan.has_summary) {
+        incomplete.push(plan.id);
+      }
+    }
+
+    return {
+      phase: phaseStr,
+      plans,
+      waves,
+      incomplete,
+      has_checkpoints: false, // Would need to scan for checkpoint files
+    };
+  } catch (error) {
+    // Return empty index on error
+    return {
+      phase: phaseStr,
+      plans: [],
+      waves: {},
+      incomplete: [],
+      has_checkpoints: false,
+    };
+  }
 }
