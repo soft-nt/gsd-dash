@@ -139,6 +139,63 @@ Last activity: 2026-01-15
     assert.strictEqual(state.totalPlans, 3);
     assert.strictEqual(state.progressPercent, 60);
   });
+
+  it('handles milestone completion with phase range format', () => {
+    const stateContent = `
+Phase: All phases complete (1-6)
+Plan: —
+Status: Awaiting next milestone definition
+Progress: 100%
+Last activity: 2026-02-23
+`;
+
+    const state = parseStateContent(stateContent);
+
+    assert.strictEqual(state.currentPhase, 6);
+    assert.strictEqual(state.totalPhases, 6);
+    assert.strictEqual(state.phaseName, 'All phases complete');
+    assert.strictEqual(state.progressPercent, 100);
+  });
+
+  it('handles milestone completion with single phase format', () => {
+    const stateContent = `
+Phase: All phases complete (1)
+Status: Complete
+`;
+
+    const state = parseStateContent(stateContent);
+
+    assert.strictEqual(state.currentPhase, 1);
+    assert.strictEqual(state.totalPhases, 1);
+    assert.strictEqual(state.phaseName, 'All phases complete');
+  });
+
+  it('handles milestone completion with different phase ranges', () => {
+    const stateContent = `
+Phase: All phases complete (1-3)
+Status: Complete
+`;
+
+    const state = parseStateContent(stateContent);
+
+    assert.strictEqual(state.currentPhase, 3);
+    assert.strictEqual(state.totalPhases, 3);
+    assert.strictEqual(state.phaseName, 'All phases complete');
+  });
+
+  it('falls back to defaults for malformed milestone completion format', () => {
+    const stateContent = `
+Phase: All phases complete (invalid)
+Status: Unknown
+`;
+
+    const state = parseStateContent(stateContent);
+
+    // Should fall back to default values since regex doesn't match
+    assert.strictEqual(state.currentPhase, 0);
+    assert.strictEqual(state.totalPhases, 0);
+    assert.strictEqual(state.phaseName, 'Unknown');
+  });
 });
 
 describe('parseRequirementsContent', () => {
