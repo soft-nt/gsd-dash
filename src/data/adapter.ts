@@ -411,29 +411,26 @@ async function scanArchivedMilestones(planningDir: string): Promise<Set<string>>
  * @param planningDir - Path to .planning directory
  * @returns Array of phase scan results
  */
-async function scanPhasesOnDisk(planningDir: string): Promise<PhaseScanResult[]> {
-  const phasesDir = join(planningDir, 'phases');
-
-  // Guard: return empty array if phases directory doesn't exist
-  if (!existsSync(phasesDir)) {
+/**
+ * Scans a single directory for phase subdirectories.
+ * Helper function used by scanPhasesOnDisk.
+ */
+async function scanPhaseDirectory(baseDir: string): Promise<PhaseScanResult[]> {
+  if (!existsSync(baseDir)) {
     return [];
   }
 
   try {
-    // Read all entries in phases directory
-    const entries = await readdir(phasesDir, { withFileTypes: true });
-
-    // Filter to directories matching pattern: two digits, dash, name
+    const entries = await readdir(baseDir, { withFileTypes: true });
     const phasePattern = /^\d{2}-.+/;
     const phaseDirectories = entries
       .filter((entry) => entry.isDirectory() && phasePattern.test(entry.name))
       .map((entry) => entry.name);
 
-    // Scan each phase directory
     const results: PhaseScanResult[] = [];
 
     for (const phaseDirName of phaseDirectories) {
-      const phasePath = join(phasesDir, phaseDirName);
+      const phasePath = join(baseDir, phaseDirName);
       const files = await readdir(phasePath);
 
       // Extract phase number and name
@@ -456,14 +453,44 @@ async function scanPhasesOnDisk(planningDir: string): Promise<PhaseScanResult[]>
       });
     }
 
-    // Sort by phase number ascending
-    results.sort((a, b) => a.phaseNumber.localeCompare(b.phaseNumber));
-
     return results;
   } catch (error) {
-    // If any error occurs during scanning, return empty array
     return [];
   }
+}
+
+async function scanPhasesOnDisk(planningDir: string): Promise<PhaseScanResult[]> {
+  const allResults: PhaseScanResult[] = [];
+
+  // Scan active phases in .planning/phases/
+  const phasesDir = join(planningDir, 'phases');
+  const activePhases = await scanPhaseDirectory(phasesDir);
+  allResults.push(...activePhases);
+
+  // Scan archived phases in .planning/milestones/v*-phases/
+  const milestonesDir = join(planningDir, 'milestones');
+  if (existsSync(milestonesDir)) {
+    try {
+      const entries = await readdir(milestonesDir, { withFileTypes: true });
+      const archivePattern = /^v[\d.]+-phases$/;
+      const archiveDirs = entries
+        .filter((entry) => entry.isDirectory() && archivePattern.test(entry.name))
+        .map((entry) => entry.name);
+
+      for (const archiveDir of archiveDirs) {
+        const archivePath = join(milestonesDir, archiveDir);
+        const archivedPhases = await scanPhaseDirectory(archivePath);
+        allResults.push(...archivedPhases);
+      }
+    } catch (error) {
+      // Ignore errors scanning milestones directory
+    }
+  }
+
+  // Sort by phase number ascending
+  allResults.sort((a, b) => a.phaseNumber.localeCompare(b.phaseNumber));
+
+  return allResults;
 }
 
 /**
