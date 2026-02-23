@@ -145,7 +145,11 @@ function renderCompletedPhases(data: DashboardData): string {
 
     // Render each milestone group
     for (const [milestone, phases] of phasesByMilestone.entries()) {
-      lines.push(`  ${bold(milestone)}`);
+      // Calculate milestone status - all phases in this section are completed
+      const allComplete = phases.every(p => p.completed);
+      const milestoneStatus = allComplete ? green('✓') : yellow('○');
+
+      lines.push(`  ${milestoneStatus} ${bold(milestone)}`);
       lines.push('');
 
       for (const phase of phases) {

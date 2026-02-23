@@ -3,7 +3,7 @@
  * Pure function that renders dashboard with visual selection indicators.
  */
 
-import type { DashboardData, WaveGroup, PlanMetrics } from '../../dashboard/types.js';
+import type { DashboardData, WaveGroup, PlanMetrics, PhaseInfo } from '../../dashboard/types.js';
 import type { SelectionState } from '../types.js';
 import {
   bold,
@@ -331,7 +331,15 @@ function renderAllPhasesInteractive(
 
   // Render each milestone group
   for (const [milestone, items] of itemsByMilestone.entries()) {
-    lines.push(`  ${bold(milestone)}`);
+    // Determine milestone completion status by checking all phases
+    const phasesInMilestone = items
+      .map(({ item }) => data.roadmap.phases.find(p => p.number === item.metadata?.phaseNumber))
+      .filter((p): p is PhaseInfo => p !== undefined);
+
+    const allComplete = phasesInMilestone.length > 0 && phasesInMilestone.every(p => p.completed);
+    const milestoneStatus = allComplete ? green('✓') : yellow('○');
+
+    lines.push(`  ${milestoneStatus} ${bold(milestone)}`);
     lines.push('');
 
     items.forEach(({ item, index }) => {
