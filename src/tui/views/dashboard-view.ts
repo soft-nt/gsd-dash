@@ -216,13 +216,9 @@ export function renderInteractiveDashboard(
   sections.push(renderProgress(data));
   sections.push('');
 
-  // Current Phase section (with selection highlighting)
+  // All Phases section (with selection highlighting)
   const navigableItems = extractNavigableItems(data);
-  sections.push(renderCurrentPhaseInteractive(data, navigableItems, selection));
-  sections.push('');
-
-  // Remaining Phases section
-  sections.push(renderRemainingPhases(data));
+  sections.push(renderAllPhasesInteractive(data, navigableItems, selection));
   sections.push('');
 
   // Footer with key hints
@@ -304,14 +300,14 @@ function renderProgress(data: DashboardData): string {
 /**
  * Renders all phases section with interactive selection.
  */
-function renderCurrentPhaseInteractive(
+function renderAllPhasesInteractive(
   data: DashboardData,
   navigableItems: NavigableItem[],
   selection: SelectionState
 ): string {
   const lines: string[] = [];
 
-  lines.push(sectionHeader('All Phases (Press Enter to View Waves)'));
+  lines.push(sectionHeader('All Phases (Press Enter to View Plans)'));
   lines.push('');
 
   if (navigableItems.length === 0) {
