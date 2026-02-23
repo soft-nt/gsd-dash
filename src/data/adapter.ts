@@ -543,6 +543,61 @@ function mergePhases(gsdPhases: PhaseInfo[], diskPhases: PhaseScanResult[]): Pha
 }
 
 /**
+ * Parses MILESTONES.md to extract duration text for each milestone.
+ * Returns a map of milestone name → duration string (as-is from file).
+ *
+ * Example MILESTONES.md format:
+ * ## v1.1 Enhanced Detail Views (Shipped: 2026-02-23)
+ * **Metrics:**
+ * - Duration: ~8.5 hours (1 day)
+ */
+async function parseMilestoneDurations(planningDir: string): Promise<Map<string, string>> {
+  const durationsMap = new Map<string, string>();
+  const milestonesPath = join(planningDir, 'MILESTONES.md');
+
+  try {
+    if (!existsSync(milestonesPath)) return durationsMap;
+
+    const content = await readFile(milestonesPath, 'utf-8');
+
+    // Split content by milestone headers (using positive lookahead to keep headers)
+    const parts = content.split(/(?=^## v[\d.]+)/gm);
+
+    // Build sections from each part
+    const sections: { name: string; content: string }[] = [];
+
+    for (const part of parts) {
+      if (!part.trim()) continue; // Skip empty parts
+
+      // Extract milestone name from header: ## v1.1 Enhanced Detail Views (Shipped: ...)
+      const headerMatch = part.match(/^## (v[\d.]+\s+[^(]+?)(?:\s*\(Shipped:[^)]+\))?$/m);
+      if (!headerMatch) continue; // Skip if not a valid milestone header
+
+      const milestoneName = headerMatch[1].trim();
+      sections.push({ name: milestoneName, content: part });
+    }
+
+    // Extract duration from each section
+    for (const section of sections) {
+      // Pattern to match: - Duration: ~8.5 hours (1 day)
+      const durationPattern = /^-\s*Duration:\s*(.+)$/m;
+      const durationMatch = section.content.match(durationPattern);
+
+      if (durationMatch) {
+        const durationText = durationMatch[1].trim();
+        durationsMap.set(section.name, durationText);
+      }
+    }
+
+    return durationsMap;
+  } catch (error) {
+    // Return empty map on error - milestone durations are optional metadata
+    // If MILESTONES.md is malformed or missing, dashboard still functions normally
+    return durationsMap;
+  }
+}
+
+/**
  * Loads complete dashboard data using gsd-tools.js client with supplementary file reads.
  *
  * This is the main integration function that combines:
@@ -612,16 +667,19 @@ export async function loadDashboardDataViaGsdTools(
       phaseWaves.set(phase.number, waveGroups);
     }
 
-    // 6. Get current phase waves for legacy field
+    // 6. Parse milestone durations from MILESTONES.md
+    const milestoneDurations = await parseMilestoneDurations(planningDir);
+
+    // 7. Get current phase waves for legacy field
     const currentPhaseWaves = phaseWaves.get(state.currentPhase) || [];
 
-    // 7. Build RoadmapData structure
+    // 8. Build RoadmapData structure
     const roadmap: RoadmapData = {
       overview: '', // Not provided by gsd-tools.js
       phases: gsdPhases,
     };
 
-    // 8. Return complete DashboardData
+    // 9. Return complete DashboardData
     return {
       state,
       roadmap,
@@ -630,6 +688,7 @@ export async function loadDashboardDataViaGsdTools(
       currentPhaseWaves,
       phaseWaves,
       archivedMilestones,
+      milestoneDurations,
     };
   } catch (error) {
     // Return safe defaults on error
@@ -659,6 +718,7 @@ export async function loadDashboardDataViaGsdTools(
       currentPhaseWaves: [],
       phaseWaves: new Map(),
       archivedMilestones: new Set(),
+      milestoneDurations: new Map(),
     };
   }
 }
