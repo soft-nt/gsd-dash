@@ -487,8 +487,8 @@ async function scanPhasesOnDisk(planningDir: string): Promise<PhaseScanResult[]>
     }
   }
 
-  // Sort by phase number ascending
-  allResults.sort((a, b) => a.phaseNumber.localeCompare(b.phaseNumber));
+  // Sort by phase number descending (newest first)
+  allResults.sort((a, b) => b.phaseNumber.localeCompare(a.phaseNumber));
 
   return allResults;
 }
@@ -535,9 +535,9 @@ function mergePhases(gsdPhases: PhaseInfo[], diskPhases: PhaseScanResult[]): Pha
     }
   }
 
-  // Convert map to sorted array
+  // Convert map to sorted array (descending order - newest first)
   const result = Array.from(merged.values());
-  result.sort((a, b) => a.number - b.number);
+  result.sort((a, b) => b.number - a.number);
 
   return result;
 }
