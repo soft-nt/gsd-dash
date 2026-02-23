@@ -6,17 +6,17 @@ See: .planning/PROJECT.md (updated 2026-02-23)
 
 **Core value:** Developers can instantly see where they are in their GSD project, what to do next, and what remains - without leaving the terminal or parsing multiple markdown files.
 
-**Current focus:** v1.3 Automatic NPM Package
+**Current focus:** Ready for next milestone
 
 ## Current Position
 
-Milestone: v1.3 Automatic NPM Package
-Phase: Phase 7 - Package Configuration & Code Quality
+Milestone: —
+Phase: —
 Plan: —
-Status: Roadmap updated, ready to plan Phase 7
-Last activity: 2026-02-23 — Merged linting into Phase 7
+Status: v1.2 milestone archived, ready to define next milestone
+Last activity: 2026-02-23 — Removed v1.3 milestone
 
-Progress: [░░░░░░░░░░] 0% (3 phases, 25 requirements)
+Progress: All milestones complete
 
 ## Performance Metrics
 
