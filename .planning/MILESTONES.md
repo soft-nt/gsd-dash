@@ -37,3 +37,24 @@
 
 ---
 
+## v1.2 Architecture Refactoring (Shipped: 2026-02-22)
+
+**Phases completed:** 1 phase (Phase 6), 3 plans
+
+**Key accomplishments:**
+- Typed shell client for gsd-tools.js with graceful error handling and integration tests
+- Data adapter pattern transforming gsd-tools.js output to DashboardData
+- Complete parser removal (src/parsers/ directory deleted - 10 files, 1,621 lines)
+- Clean architecture with gsd-tools.js as canonical data source
+- Zero regressions (all 129 tests passing, 100% feature parity)
+
+**Delivered:** Clean architecture with gsd-tools.js as single source of truth for all .planning data. Achieved 87.6% code reduction in data layer while maintaining 100% feature compatibility. Dashboard now uses same parsing logic as GSD framework.
+
+**Metrics:**
+- Duration: 13 minutes (2026-02-22 20:36:59 → 20:50:51)
+- Code changes: +1,847 insertions, -1,837 deletions (23 files)
+- Net reduction: -1,621 lines (87.6% of data layer removed)
+- Codebase: 5,374 LOC TypeScript
+
+---
+

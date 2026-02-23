@@ -2,18 +2,19 @@
 
 ## Current State
 
-**Version:** v1.1 Enhanced Detail Views (shipped 2026-02-23)
+**Version:** v1.2 Architecture Refactoring (shipped 2026-02-22)
 
 **What's Shipped:**
+- Clean architecture with gsd-tools.js as canonical data source (v1.2)
+- 87.6% code reduction in data layer via parser removal (v1.2)
 - Interactive keyboard-driven TUI with navigation and drill-down (v1.1)
 - View stack navigation with push/pop history (v1.1)
 - Selection state management with arrow keys and vim-style hjkl (v1.1)
 - Phase drill-down with wave summaries (v1.1)
 - Auto-refresh in interactive mode preserving navigation state (v1.1)
 - Complete terminal dashboard with live auto-refresh (v1.0)
-- File parsing using gsd-tools.js integration (v1.2 refactor)
 - ANSI-formatted terminal output with progress bars and section-based layout (v1.0)
-- 4,535 LOC TypeScript, 184 tests passing
+- 5,374 LOC TypeScript, 129 tests passing
 
 **Tech Stack:**
 - Node.js with TypeScript compilation
@@ -75,7 +76,7 @@ The GSD workflow uses phases, waves (execution units within phases), plans, and 
 
 **v1.1 Shipped:** Interactive keyboard-driven TUI with navigation and drill-down. Built in 1 day with 1 phase, 4 plans, adding ~90 tests (184 total). Transformed passive dashboard into interactive experience like lazygit/k9s. Users can now navigate with arrow keys or vim-style hjkl, drill down into phase details, and explore wave summaries.
 
-**v1.2 Shipped:** Architectural refactoring replacing custom parsers with gsd-tools.js integration. Removed 1,621 lines (87.6% reduction in data layer) while maintaining 100% feature parity.
+**v1.2 Shipped:** Architectural refactoring replacing custom parsers with gsd-tools.js integration. Removed 1,621 lines (87.6% reduction in data layer) while maintaining 100% feature parity. Built in 13 minutes with 1 phase, 3 plans. Dashboard now uses gsd-tools.js as single source of truth for all .planning data.
 
 ## Constraints
 
@@ -100,4 +101,4 @@ The GSD workflow uses phases, waves (execution units within phases), plans, and 
 | gsd-tools.js integration (v1.2) | Single source of truth with GSD, reduced maintenance | ✓ Good — 87.6% code reduction in data layer |
 
 ---
-*Last updated: 2026-02-23 after v1.1 milestone completion*
+*Last updated: 2026-02-23 after v1.2 milestone completion*

@@ -6,17 +6,17 @@ See: .planning/PROJECT.md (updated 2026-02-23)
 
 **Core value:** Developers can instantly see where they are in their GSD project, what to do next, and what remains - without leaving the terminal or parsing multiple markdown files.
 
-**Current focus:** v1.1 milestone archived — Planning next milestone
+**Current focus:** v1.2 milestone archived — Planning next milestone
 
 ## Current Position
 
-Milestone: v1.1 Enhanced Detail Views — ARCHIVED 2026-02-23
-Phase: 5 (Interactive TUI Infrastructure)
-Plans: 4/4 complete
+Milestone: v1.2 Architecture Refactoring — ARCHIVED 2026-02-23
+Phase: 6 (Replace custom parsers with gsd-tools.js integration)
+Plans: 3/3 complete
 Status: Milestone shipped and archived
-Last activity: 2026-02-23 — Archived v1.1 milestone to .planning/milestones/
+Last activity: 2026-02-23 — Archived v1.2 milestone to .planning/milestones/
 
-Progress: [██████████] 100% (Phase 5 complete)
+Progress: [██████████] 100% (Phase 6 complete)
 
 ## Performance Metrics
 
@@ -103,6 +103,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-02-23 (v1.1 milestone completion)
-Stopped at: Archived v1.1 milestone to .planning/milestones/v1.1-ROADMAP.md and v1.1-REQUIREMENTS.md
+Last session: 2026-02-23 (v1.2 milestone completion)
+Stopped at: Archived v1.2 milestone to .planning/milestones/v1.2-ROADMAP.md
 Resume with: Ready to start next milestone. Use `/gsd:new-milestone` to define next goals and requirements.
