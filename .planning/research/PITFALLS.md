@@ -1,196 +1,390 @@
 # Pitfalls Research
 
-**Domain:** Historical Analytics & Detail Views for CLI Project Tracking Tools
-**Researched:** 2026-02-22
-**Confidence:** MEDIUM-HIGH
+**Domain:** npm Publishing Automation for TypeScript CLI Tools
+**Researched:** 2026-02-23
+**Confidence:** HIGH
 
 ## Critical Pitfalls
 
-### Pitfall 1: Unbounded Historical Data Growth
+### Pitfall 1: Missing Shebang in CLI Entry Point
 
 **What goes wrong:**
-Historical tracking accumulates data without retention policies, causing the database/storage to grow indefinitely. Over months, startup times degrade from milliseconds to seconds as the tool parses or indexes increasingly large datasets. User experience suffers as a fast CLI tool becomes sluggish.
+After `npm install -g`, the CLI command fails with "command not found" or "cannot execute binary file" errors. Users can run `node path/to/cli.js` directly, but the bin command doesn't work.
 
 **Why it happens:**
-Developers focus on collecting data but defer implementing retention/cleanup logic. "We'll add pruning later" becomes "users complain about slow startup times." The problem is invisible during development (small datasets) but emerges in production after weeks of continuous use.
+TypeScript doesn't add shebangs to compiled output. The bin entry point needs `#!/usr/bin/env node` at the top of the compiled JavaScript file to be executable on Unix-like systems.
 
 **How to avoid:**
-- Implement retention policy from day one (e.g., keep 90 days of detailed data, aggregate older data)
-- Set hard limits on data points per metric (e.g., max 10,000 entries per trend)
-- Add automatic cleanup during idle time or startup
-- Document storage expectations (e.g., "stores ~500KB per month of usage")
-- Monitor data size in tests with long-running fixtures
+Add shebang to the TypeScript source file. TypeScript preserves comments at the top of files during compilation:
+
+```typescript
+#!/usr/bin/env node
+// src/index.ts
+```
+
+After compilation, `dist/index.js` will have the shebang intact.
 
 **Warning signs:**
-- Test suite runs fast but real usage feels slow
-- File size grows linearly with runtime (no plateauing)
-- Startup time increases over days/weeks
-- Database queries slow down without obvious complexity changes
+- `npm link` testing works on Windows but fails on Linux/macOS
+- Users report "permission denied" or "command not found" despite successful installation
+- Running `node dist/index.js` works but running the bin command fails
 
 **Phase to address:**
-Phase 1 (Data Collection Setup) — Build retention logic alongside collection, not as afterthought. Add tests that verify old data gets pruned.
+Phase 1: Package Configuration Setup — Add shebang to source, verify in compiled output before any publishing
+
+**Recovery cost:** LOW — Add shebang, bump patch version, republish
 
 ---
 
-### Pitfall 2: Breaking Existing File Watching with Storage I/O
+### Pitfall 2: Publishing Source Files Instead of Compiled Output
 
 **What goes wrong:**
-Adding historical data storage introduces frequent disk writes. If using same directory (.planning/), fs.watch() triggers on every data write, causing infinite loops or excessive re-renders. Dashboard becomes unusable with constant flickering or CPU spikes from watch->write->watch cycles.
+Package contains `src/` TypeScript files but not `dist/` compiled JavaScript. Users get "Cannot find module" errors or TypeScript compilation errors when trying to use the package.
 
 **Why it happens:**
-v1.0 watches .planning/ for markdown changes. Historical data storage adds .planning/.data/ or similar, triggering the existing watcher. Each metric update causes full dashboard re-render, which writes more data, triggering more renders. File watcher patterns that worked without persistence break with it.
+- Missing or incorrect `files` field in package.json
+- `.npmignore` accidentally excludes `dist/`
+- Forgot to run `npm run build` before `npm publish`
+- Using `.gitignore` patterns which exclude `dist/` (npm uses `.gitignore` if `.npmignore` is absent)
 
 **How to avoid:**
-- Store data outside watched directory (e.g., ~/.local/share/gsd-dash/ following XDG Base Directory)
-- If storing in .planning/, explicitly exclude data directory from watcher globs
-- Use write debouncing with longer timeouts (300ms minimum) to batch updates
-- Implement "write coalescing" — collect multiple metrics, write once per interval
-- Add integration test that verifies watcher doesn't trigger on data writes
+1. Explicitly define `files` array in package.json:
+   ```json
+   "files": ["dist/", "README.md", "LICENSE"]
+   ```
+2. Run `npm pack --dry-run` to see what would be included
+3. Add `prepublishOnly` script to ensure build runs:
+   ```json
+   "prepublishOnly": "npm run build"
+   ```
+4. Add `.npmignore` if you need different rules than `.gitignore`
 
 **Warning signs:**
-- Dashboard refreshes constantly without file changes
-- High CPU usage when idle
-- Log shows rapid fire watch events
-- Data file timestamps update every render cycle
+- `npm pack` produces a tiny tarball (< 50KB for a non-trivial project)
+- Inspecting tarball with `tar -tzf package.tgz` shows `src/` but not `dist/`
+- Local `npm link` testing fails with module resolution errors
 
 **Phase to address:**
-Phase 1 (Data Collection Setup) — Critical architecture decision. Wrong directory structure here causes painful refactor later. Must decide storage location before writing collection code.
+Phase 1: Package Configuration Setup — Configure `files` field, add prepublishOnly script, test with `npm pack`
+
+**Recovery cost:** MEDIUM — Republish with correct files (can't unpublish after 72 hours without support)
 
 ---
 
-### Pitfall 3: Parsing Performance Degradation with Detail Views
+### Pitfall 3: ESM/CommonJS Module System Mismatch
 
 **What goes wrong:**
-Detail views require parsing more file content (plan summaries, wave dependencies, requirement details). What was "parse roadmap summary" becomes "parse every plan file in phase." Performance collapses from sub-100ms to multi-second renders when phases have many plans. Terminal feels laggy, auto-refresh becomes annoying instead of helpful.
+Published package can't be imported/required by users. Errors like "Cannot use import statement outside a module" or "require() of ES Module not supported".
 
 **Why it happens:**
-v1.0 parses minimally (state + roadmap structure). Detail views need full content extraction from 10+ plan files per phase. Synchronous parsing blocks rendering. Each file watch triggers full re-parse. No incremental parsing or caching strategy. File I/O is fast in tests (small fixtures) but slow with real projects (larger files, network drives).
+Mismatch between:
+- `package.json` `"type"` field (currently `"module"` for ESM)
+- `tsconfig.json` `"module"` field (currently `"Node16"`)
+- User's project module system expectations
+- File extensions (`.js` vs `.mjs` vs `.cjs`)
+
+Your project has `"type": "module"` but uses `.js` extensions, meaning all output is treated as ESM. This breaks for users expecting CommonJS.
 
 **How to avoid:**
-- Implement incremental parsing: only re-parse changed files
-- Cache parsed results keyed by file path + mtime (modification time)
-- Parse detail view data lazily: only when user drills down, not on every render
-- Use streaming parsers for large markdown files (avoid loading entire file into memory)
-- Set size limits: warn if plan files exceed 100KB, recommend restructuring
-- Profile with realistic project sizes (20+ phases, 100+ plans)
+For maximum compatibility in a CLI tool:
+1. Use CommonJS as the default (most compatible for global installs)
+2. Update package.json:
+   ```json
+   "type": "commonjs"  // or remove this field (commonjs is default)
+   ```
+3. Update tsconfig.json:
+   ```json
+   "module": "commonjs"
+   ```
+4. Alternatively, provide dual-module support with explicit `.cjs`/`.mjs` extensions
 
 **Warning signs:**
-- Tests pass quickly but real usage is slow
-- CPU spikes during file watch events
-- Noticeable delay between file save and dashboard update
-- Memory usage grows with project size
+- Works in your environment but users report import/require errors
+- Works with `npm link` locally but fails when installed from registry
+- Different errors on different Node versions
 
 **Phase to address:**
-Phase 2 (Detail View Parsing) — Must implement caching from start. Retrofitting cache invalidation is error-prone. Phase 3 (Performance Optimization) validates under realistic load.
+Phase 1: Package Configuration Setup — Choose module system strategy, update configs, test in isolated environment
+
+**Recovery cost:** MEDIUM — Breaking change requiring major version bump if users already depend on current system
 
 ---
 
-### Pitfall 4: Trend Calculation Without Stable Baselines
+### Pitfall 4: Missing TypeScript Declaration Files
 
 **What goes wrong:**
-Trend calculations (velocity, duration patterns) produce nonsensical or misleading results because baselines shift. "Plans per day" shows 0.5 on Monday, 15 on Tuesday (bulk completion), back to 1 on Wednesday — chart oscillates wildly. Users lose trust in analytics. Moving averages smooth data but hide actual progress patterns.
+TypeScript users get "Could not find a declaration file" errors. IDE autocomplete doesn't work. The package is technically usable but provides terrible DX for TypeScript users.
 
 **Why it happens:**
-Real development doesn't happen at steady rates. Bulk completions (finishing wave, migrating old state) skew raw metrics. Weekend gaps create discontinuities. Early data points are sparse, making percentages meaningless (100% increase from 1 to 2 plans). Developers test with synthetic data that doesn't show real-world spikiness.
+- `declaration: true` is set in tsconfig.json (✅ your project has this)
+- But `types` or `typings` field missing from package.json
+- Or declaration files not included in published files
+- Or `declarationMap: true` missing (breaks IDE "go to definition")
 
 **How to avoid:**
-- Use rolling windows (7-day, 30-day) not raw point-to-point calculations
-- Implement outlier detection: flag/exclude anomalous bulk events
-- Show confidence intervals: "3-5 plans/day" not "4.2 plans/day"
-- Require minimum data points before showing trends (e.g., 14 days of history)
-- Add "data quality" indicators (e.g., "Limited data — trends may be unreliable")
-- Test with realistic data: manual usage logs, not synthetic sequences
+1. Verify tsconfig.json has:
+   ```json
+   "declaration": true,
+   "declarationMap": true  // ❌ Currently missing in your project
+   ```
+2. Add to package.json:
+   ```json
+   "types": "dist/index.d.ts",
+   "files": ["dist/"]  // Includes .d.ts and .d.ts.map files
+   ```
+3. Verify with `npm pack` that `.d.ts` files are included
 
 **Warning signs:**
-- Trend charts show erratic spikes and drops
-- Moving average perfectly flat (over-smoothed)
-- Single event dramatically shifts all metrics
-- Early project trends conflict with later patterns
+- TypeScript users report missing type definitions
+- IDE shows "any" type for all imports from your package
+- `@types/your-package` requests appear
 
 **Phase to address:**
-Phase 2 (Trend Calculation) — Algorithm design phase. Poor baselines multiply errors in Phase 3 (Visualization). Build statistical rigor from the start, not as polish.
+Phase 1: Package Configuration Setup — Add declarationMap to tsconfig, add types field to package.json
+
+**Recovery cost:** LOW — Patch version bump to add types
 
 ---
 
-### Pitfall 5: Terminal UI State Pollution Between Views
+### Pitfall 5: npm Token Leakage in CI/CD
 
 **What goes wrong:**
-Adding drill-down views introduces navigation state (current view, selected item, scroll position). State leaks between renders causing: wrong item highlighted, scroll position jumps, previous view's data shown in new view, navigation back button breaks. User can't trust the display, making detail views more confusing than helpful.
+NPM_TOKEN accidentally exposed in logs, git history, or published package. Attackers can publish malicious versions of your package or access private packages.
 
 **Why it happens:**
-v1.0 is stateless: render current project state, no user navigation. Detail views need state: which plan is selected, are we in list or detail mode. Global state variables cause entanglement. ANSI terminal rendering doesn't have DOM-like state management — everything is re-rendered from scratch. Copy-paste anti-patterns from web development (mutable state) don't translate to terminal rendering model.
+- Token hardcoded in workflow file instead of using secrets
+- Token printed in logs via `echo $NPM_TOKEN` or similar
+- Token committed to git history (even if later removed)
+- Token embedded in published package via .env file
 
 **How to avoid:**
-- Use immutable state models: new state object per render, not mutations
-- Clear/reset terminal completely before each render (avoid leftover artifacts)
-- Implement explicit state machine for navigation (states: list, detail, loading)
-- Pass all state explicitly through render functions (no hidden globals)
-- Add integration tests that simulate navigation sequences (list -> detail -> back)
-- Consider terminal UI framework (blessed, ink, charm) if navigation complexity grows
+1. Store token in GitHub Secrets (Settings → Secrets → Actions)
+2. Reference in workflow via `${{ secrets.NPM_TOKEN }}`
+3. Never echo or print token in logs
+4. Add `.env*` to `.gitignore` and ensure not in `files` array
+5. Use automation token (not personal token) with minimal scopes
+6. Rotate tokens periodically
 
 **Warning signs:**
-- Intermittent display glitches that resolve on next render
-- "Ghost" text from previous view appearing
-- Navigation shortcuts work sometimes, fail other times
-- Hard to reproduce bugs related to specific navigation sequences
+- GitHub warns about exposed secrets in commits
+- npm reports unauthorized publishes
+- Token visible in Actions logs
+- Security scanners flag token exposure
 
 **Phase to address:**
-Phase 3 (Interactive Navigation) — Architecture phase. Switching from stateless to stateful rendering is fundamental. Get state management right before adding more interactive features.
+Phase 2: CI/CD Setup — Configure secrets before first workflow run, verify logs don't expose tokens
+
+**Recovery cost:** HIGH — Rotate token immediately, audit all publishes, potentially revoke compromised versions
 
 ---
 
-### Pitfall 6: Data Migration Without Version Tracking
+### Pitfall 6: Version Conflict: Manual vs Automated Bumping
 
 **What goes wrong:**
-Historical data format changes (add field, change schema, fix calculation bug) but no version tracking on stored data. Tool crashes on startup with old data, or worse, silently produces incorrect analytics by misinterpreting old format. Users lose trust and historical data becomes unusable. No safe upgrade path.
+- Workflow publishes version 1.3.0
+- Developer manually edits package.json to 1.4.0 and commits
+- Next workflow run tries to publish 1.4.0 again (already exists) → fails
+- Or: workflow auto-increments to 1.4.1, creating version gap
+
+Versioning becomes inconsistent between git tags, package.json, and npm registry.
 
 **Why it happens:**
-First version stores data in obvious format (JSON, SQLite). Schema works. Later, need to add fields or restructure. No version metadata was saved with data. Can't distinguish v1 data from v2 data. Migration logic gets complex trying to detect format through heuristics. Edge cases multiply.
+Mixing manual version management with automated publishing. No single source of truth for version numbers.
 
 **How to avoid:**
-- Store schema version in every data file/database from day one
-- Version format: `{ schemaVersion: 1, data: {...} }`
-- Implement forward-compatible migrations: tool v2 can read v1 data
-- Fail fast on unknown schema versions (don't guess)
-- Provide migration utility: `gsd-dash migrate --dry-run` shows what would change
-- Keep migration code for all versions (don't delete old migration paths)
-- Test migrations with real user data (request samples from beta users)
+Choose ONE strategy:
+
+**Strategy A: Manual versioning (simpler for small projects)**
+- Developer runs `npm version patch|minor|major` locally
+- Creates git tag automatically
+- Workflow publishes on tag push (doesn't modify version)
+- Package.json version is source of truth
+
+**Strategy B: Automated versioning (semantic-release)**
+- Workflow derives version from commit messages
+- Developers never touch version in package.json
+- Commit messages are source of truth
+
+For your project (first-time publishing), recommend Strategy A.
 
 **Warning signs:**
-- "It works on my machine" but users report crashes
-- Manual data deletion required after updates
-- Bug reports like "analytics stopped working after update"
-- Adding a feature requires "reset all historical data"
+- "version already exists" errors in workflow
+- Git tags don't match npm versions
+- Published versions with no corresponding git tag
+- Version number gaps (1.3.0 → 1.3.2, skipping 1.3.1)
 
 **Phase to address:**
-Phase 1 (Data Collection Setup) — Critical foundation. Schema versioning is much harder to retrofit than to build from the start. Must be in place before any user has stored data.
+Phase 2: CI/CD Setup — Choose versioning strategy, document in README, add pre-publish version checks
+
+**Recovery cost:** MEDIUM — May need to publish additional versions to fix numbering, confuses users
 
 ---
 
-### Pitfall 7: File Watch Race Conditions on Rapid Edits
+### Pitfall 7: Publishing Before Tests Pass
 
 **What goes wrong:**
-User saves file multiple times quickly (auto-save, batch edits). Watcher triggers multiple parses simultaneously. Race conditions cause: partial data shown, crashes from reading mid-write files, inconsistent state where roadmap and state are from different moments. Dashboard becomes unreliable during active development (when it's most needed).
+Broken version published to npm. Users install it and experience crashes. Can't unpublish after 72 hours, so broken version remains available forever.
 
 **Why it happens:**
-fs.watch() fires immediately on file change. No coordination between watch events. Multiple parse operations run concurrently. File system may report change before write completes (partial file content). Debouncing helps but doesn't eliminate races — still possible for two events to fire close enough to both pass debounce window.
+- Workflow publishes on git tag without running tests
+- Tests run in separate job that's not required
+- Tests pass locally but fail in CI environment (missing dependencies, env vars, etc.)
+- Workflow uses `|| true` or continues on test failure
 
 **How to avoid:**
-- Implement operation queue: serialize parse operations, never concurrent
-- Use read-try-retry pattern: if parse fails, wait and retry (handles mid-write reads)
-- Lock during rendering: don't start new parse if render in progress
-- Extend debounce window to 300-500ms for file write batching
-- Add "stability check": wait for file mtime to stop changing before parsing
-- Comprehensive error handling: don't crash on parse failures, show last-known-good state
+1. Separate workflows:
+   - PR workflow: tests + build (gates merge)
+   - Release workflow: tests + build + lint + publish (gates release)
+2. Make tests a required check before publish:
+   ```yaml
+   jobs:
+     test:
+       runs-on: ubuntu-latest
+       steps:
+         - run: npm test
+     publish:
+       needs: test  # ← Blocks publish if tests fail
+       runs-on: ubuntu-latest
+       steps:
+         - run: npm publish
+   ```
+3. Use `npm ci` not `npm install` in workflows (fails on lockfile mismatch)
+4. Never use `|| true` or `continue-on-error: true` for tests
 
 **Warning signs:**
-- Intermittent parse errors in logs
-- Dashboard occasionally shows empty/partial data
-- More issues on faster machines (less time between save and parse)
-- Problems with auto-saving editors (VS Code, vim with auto-write)
+- Published version has failing tests
+- Users report bugs that tests should have caught
+- CI shows green checkmark despite test failures
+- Workflow logs show errors but publish succeeds anyway
 
 **Phase to address:**
-Phase 1 (Data Collection Setup) and Phase 4 (Integration Testing) — Fix the v1.0 watcher implementation before adding complexity. Validate with stress tests (rapid fire file changes).
+Phase 2: CI/CD Setup — Design workflow with proper job dependencies, test in staging first
+
+**Recovery cost:** HIGH — Can't unpublish, must publish fixed version immediately, damages reputation
+
+---
+
+### Pitfall 8: Binary Linking Breaks Globally vs Locally
+
+**What goes wrong:**
+`npm install -g gsd-dash` works, but `npm install gsd-dash` as a local dependency doesn't create the bin link, or vice versa.
+
+**Why it happens:**
+- Incorrect `bin` path (relative to package root, not `dist/`)
+- Missing executable permissions on Unix (needs shebang)
+- Platform-specific path separators (`\` vs `/`)
+- npm cache issues preventing symlink creation
+
+Your current config:
+```json
+"bin": {
+  "gsd-dash": "dist/index.js"  // ✅ Correct relative path
+}
+```
+
+This is correct, but needs shebang (see Pitfall 1).
+
+**How to avoid:**
+1. Ensure `bin` path is relative to package root: `"dist/index.js"` not `"./dist/index.js"`
+2. Add shebang to compiled output
+3. Test both installation methods:
+   ```bash
+   # Global install test
+   npm pack
+   npm install -g ./gsd-dash-0.1.0.tgz
+   gsd-dash --version
+   npm uninstall -g gsd-dash
+
+   # Local install test
+   mkdir test-project && cd test-project
+   npm install ../gsd-dash-0.1.0.tgz
+   npx gsd-dash --version
+   ```
+4. Test on Linux/macOS/Windows before publishing
+
+**Warning signs:**
+- Command works after global install but `npx` fails
+- Works on one OS but not another
+- `npm link` works but actual install doesn't
+- Symlink in `node_modules/.bin/` is broken
+
+**Phase to address:**
+Phase 3: Pre-Publish Validation — Test both install modes on multiple platforms before first publish
+
+**Recovery cost:** LOW — Add shebang/fix path, patch version bump
+
+---
+
+### Pitfall 9: Forgetting to Build Before Publishing
+
+**What goes wrong:**
+Workflow publishes without compiling TypeScript. Package contains stale/old compiled code or no compiled code at all.
+
+**Why it happens:**
+- Workflow clones repo (no `dist/` folder)
+- Runs `npm publish` without `npm run build`
+- Or build in wrong job/step order
+- Or `dist/` committed to git with stale code (anti-pattern)
+
+**How to avoid:**
+1. Add `prepublishOnly` script (runs automatically before publish):
+   ```json
+   "scripts": {
+     "prepublishOnly": "npm run build && npm test"
+   }
+   ```
+2. Never commit `dist/` to git (add to `.gitignore`)
+3. Workflow should:
+   ```yaml
+   - run: npm ci
+   - run: npm run build
+   - run: npm test
+   - run: npm publish
+   ```
+4. Use `npm pack --dry-run` to verify files before publish
+
+**Warning signs:**
+- Published package older than latest commit timestamp
+- Users report missing features that exist in git
+- Workflow logs show no TypeScript compilation
+- Package size unchanged despite code changes
+
+**Phase to address:**
+Phase 1: Package Configuration Setup — Add prepublishOnly script
+Phase 2: CI/CD Setup — Verify workflow build step exists and runs before publish
+
+**Recovery cost:** LOW — Republish with correct build, patch version bump
+
+---
+
+### Pitfall 10: README Installation Instructions Out of Sync
+
+**What goes wrong:**
+README shows installation command `npm install gsd-dash` before package is actually published. Users try to install and get "404 Not Found".
+
+**Why it happens:**
+README updated in anticipation of publishing, but package not yet on registry. Or package name changed but README not updated.
+
+**How to avoid:**
+1. Update README as part of publishing PR/commit:
+   - Before publish: Keep "Clone and build" instructions
+   - After publish: Add npm install instructions
+2. Use `npm install gsd-dash` (not `npm install -g` as primary example)
+3. Verify package name availability before publishing:
+   ```bash
+   npm view gsd-dash  # Should return 404 if available
+   ```
+4. Consider package name conflicts: `gsd-dash` is clear but check for similar names
+
+**Warning signs:**
+- Users report 404 errors following README instructions
+- Package name different between package.json and README
+- README says "published" but npm search finds nothing
+
+**Phase to address:**
+Phase 4: Post-Release Validation — Update README after successful publish, verify instructions work
+
+**Recovery cost:** LOW — Update README, users eventually figure it out
 
 ---
 
@@ -200,24 +394,26 @@ Shortcuts that seem reasonable but create long-term problems.
 
 | Shortcut | Immediate Benefit | Long-term Cost | When Acceptable |
 |----------|-------------------|----------------|-----------------|
-| Store data as JSON files instead of SQLite | Zero dependencies, easy debugging, familiar format | Poor query performance, no ACID guarantees, manual index management, grows to multi-MB files | Acceptable if: total data < 10MB, no complex queries, single-user tool |
-| No data migration strategy | Ship feature faster, avoid schema version complexity | Every schema change breaks users, can't evolve format, tech debt multiplies | Never acceptable for user-facing storage |
-| Parse all files on every change | Simple caching logic, always fresh data | Unusable with large projects, wasted CPU, poor battery life | Only acceptable in Phase 1 MVP, must fix by Phase 3 |
-| Global state for navigation | Quick to implement, feels like traditional app dev | Terminal rendering bugs, hard to test, race conditions | Never acceptable — terminal rendering is different from DOM |
-| No retention policy | "We'll add it when needed", storage is cheap | Unbounded growth, slow startup, user complaints, emergency fixes | Never acceptable — implement from day one |
-| Synchronous file I/O in render path | Simple call stack, easy debugging, works in tests | Blocks event loop, laggy UI, poor UX on slow disks | Acceptable only for small config files, never for data parsing |
+| Skip declaration maps (`declarationMap: false`) | Smaller package size | IDE "go to definition" breaks, harder to debug for TypeScript users | Never for libraries, maybe for pure CLI tools |
+| Commit `dist/` to git | No build step needed for users cloning repo | Merge conflicts, bloated git history, stale builds accidentally published | Never — use `prepublishOnly` instead |
+| Manual `npm publish` locally instead of CI/CD | Faster initial setup | Inconsistent builds, missing validation steps, no audit trail | Only for pre-1.0 experimental packages |
+| Combine test + publish in one workflow | Simpler workflow file | Can't publish without re-running all tests, slower releases | Acceptable for small projects if tests are fast (<30s) |
+| Use `.npmignore` instead of `files` | Feels more like `.gitignore` | Inclusive by default (everything published unless excluded), risky | Never — `files` is explicit and safer |
+| Skip `npm pack` testing | Saves time in dev loop | Publish broken packages, discover issues post-release | Never before first publish, acceptable after proven config |
 
 ## Integration Gotchas
 
-Common mistakes when connecting storage to existing v1.0 dashboard.
+Common mistakes when connecting to external services.
 
 | Integration | Common Mistake | Correct Approach |
 |-------------|----------------|------------------|
-| File watcher + data storage | Store data in .planning/, triggering watcher on own writes | Store in separate directory (e.g., ~/.local/share/gsd-dash/), or exclude data directory from watch patterns |
-| Adding historical tracking | Write data point on every render (high frequency) | Batch writes: collect metrics in memory, flush every 30-60 seconds |
-| Detail view data loading | Parse all plan files upfront to populate cache | Lazy load: parse on demand when user drills down, cache after |
-| Trend calculation + live updates | Recalculate entire trend on every data point | Incremental updates: append new point, drop oldest if > window size |
-| Navigation state + auto-refresh | Auto-refresh resets navigation state (back to main view) | Preserve navigation state across refreshes, only reset on explicit user action |
+| GitHub Actions + npm | Using `${{ github.token }}` for npm auth | Use separate `NPM_TOKEN` secret — GitHub token can't auth to npm |
+| GitHub Actions + npm | Publishing on every push to main | Publish only on git tags or manual workflow dispatch |
+| npm registry | Not testing with `npm pack` before first publish | Run `npm pack`, inspect tarball, test install from tarball |
+| TypeScript + Node.js | Using Node16 module with ES modules in package.json | Match `tsconfig.module` with `package.json type` field |
+| GitHub Actions + npm | Hardcoding version in workflow | Read version from package.json: `npm pkg get version` |
+| npm scripts | Using `npm install` in CI | Use `npm ci` — fails fast on lockfile issues, more reproducible |
+| npm + Unix | Forgetting shebang in bin entry | Add `#!/usr/bin/env node` to source TypeScript file |
 
 ## Performance Traps
 
@@ -225,12 +421,23 @@ Patterns that work at small scale but fail as usage grows.
 
 | Trap | Symptoms | Prevention | When It Breaks |
 |------|----------|------------|----------------|
-| Parsing all plan files on startup | Slow startup time, CPU spike | Incremental parsing: cache results, only re-parse changed files | > 50 plan files or > 5MB markdown |
-| Storing every event as separate JSON file | Easy debugging, clear file per event | Use single database (SQLite) or batched files | > 1000 events or > 10MB data |
-| Recalculating trends on every render | Correct but slow, CPU usage during idle | Pre-calculate trends on data update, cache results | > 5 trends or > 1000 data points |
-| Full terminal clear + re-render | Simple rendering logic, always correct | Differential rendering: update only changed sections | > 100 lines of output or < 16ms frame budget |
-| Linear search through historical data | Works fine with small datasets | Index by timestamp, use binary search or database queries | > 10K data points |
-| Keeping all historical data in memory | Fast queries, simple data structures | Load on-demand with windowing (only recent N days) | > 100MB dataset or low-memory systems |
+| Including source maps in production | Large package size (2-3x) | Set `sourceMap: false` or add `.js.map` to `.npmignore` | Package >5MB slows installs |
+| Publishing unnecessary files (tests, fixtures, .planning) | Large package, slow installs | Explicit `files` array: `["dist/", "README.md", "LICENSE"]` | >100 test files = 10MB+ package |
+| Including all of `node_modules` | Multi-hundred MB packages | npm excludes `node_modules` by default, but verify with `npm pack` | Accidentally overriding with `.npmignore` |
+| Not using `npm ci` in workflows | Inconsistent dependencies, security risks | Always use `npm ci` in CI/CD, never `npm install` | Team >5 people, lockfile conflicts increase |
+
+## Security Mistakes
+
+Domain-specific security issues beyond general web security.
+
+| Mistake | Risk | Prevention |
+|---------|------|------------|
+| Committing `.env` files with npm tokens | Token exposed in git history forever | Add `.env*` to `.gitignore`, use GitHub Secrets, scan with `git-secrets` |
+| Using personal npm token in CI | Token has full account access | Create automation token with publish-only scope at npmjs.com/settings/tokens |
+| Not using `--provenance` flag | No verifiable link between package and source code | Add `--provenance` to `npm publish` (requires GitHub Actions with id-token permissions) |
+| Publishing scoped package as private | Package unpublishable or requires paid npm | Add `--access public` flag: `npm publish --access public` (if package name is @scope/name) |
+| Token in published package | Anyone can publish as you | Ensure `.env`, `.npmrc` in `.gitignore` AND excluded from `files` |
+| Weak npm token stored as plaintext secret | GitHub org/repo admins can see secrets | Use environment secrets, rotate tokens regularly, limit token scope |
 
 ## UX Pitfalls
 
@@ -238,25 +445,27 @@ Common user experience mistakes in this domain.
 
 | Pitfall | User Impact | Better Approach |
 |---------|-------------|-----------------|
-| Showing trends without context | User sees "2.5 plans/day" but unclear if good/bad | Show comparison: "2.5 plans/day (up from 1.8 last week)" or targets |
-| Auto-refresh during detail view reading | User drills into plan details, refresh kicks them back to list | Pause auto-refresh in detail views, or refresh in-place without navigation change |
-| Complex drill-down navigation | User wants to see plan details, unclear how to access (hidden keybinds) | Show available actions in status line: "Press 'p' for plan details, 'r' for roadmap" |
-| Too much detail in drill-down | Plan detail view shows 200 lines of markdown content | Show summary + metadata, offer "full view" as separate action |
-| Unclear data freshness | Historical trends shown but user doesn't know if current | Show last update time: "Trends as of 5 minutes ago" |
-| No empty state handling | User starts tool fresh, sees "No historical data" without guidance | Explain: "Historical tracking starts now. Check back tomorrow for velocity trends." |
+| No version in CLI output | Users can't report bugs effectively, can't verify they have latest | Add `--version` flag that reads from `package.json` version |
+| README says "npm install -g" only | Local project usage unclear | Show both global AND local install, plus `npx` usage |
+| No error message for wrong directory | Cryptic crashes when not in GSD project | Detect missing `.planning/` and show friendly error |
+| Package name too generic | Users install wrong package | Use specific name: `gsd-dash` ✅ not `dashboard` or `gsd` |
+| Missing LICENSE file | Users don't know if they can use it | Include LICENSE in `files` array, set `license` in package.json |
+| Broken links in README after publish | Links point to local files not npm/GitHub | Use full GitHub URLs or relative URLs that work on npmjs.com |
 
 ## "Looks Done But Isn't" Checklist
 
 Things that appear complete but are missing critical pieces.
 
-- [ ] **Historical tracking:** Often missing retention policy — verify data gets pruned after X days/events, not unbounded growth
-- [ ] **Trend calculation:** Often missing minimum data validation — verify trends require N days of data before displaying (avoid misleading early results)
-- [ ] **File watching:** Often missing race condition handling — verify rapid consecutive saves don't crash or show partial data
-- [ ] **Detail views:** Often missing loading states — verify smooth display during parse (not blank screen while loading)
-- [ ] **Data storage:** Often missing migration strategy — verify schema version stored with data, forward-compatible reads work
-- [ ] **Navigation state:** Often missing state cleanup — verify back navigation works after any sequence of drill-downs
-- [ ] **Error handling:** Often missing corrupt data handling — verify graceful degradation if storage file is corrupted/deleted
-- [ ] **Performance:** Often missing large project testing — verify performance with 100+ plans and 30+ days of history (not just test fixtures)
+- [ ] **Package.json config:** Often missing `files` array — verify with `npm pack --dry-run`, check tarball contents
+- [ ] **TypeScript declarations:** Often missing `types` field — install package in test project, check TypeScript autocomplete works
+- [ ] **Shebang in CLI:** Often missing in source file — test `npm install -g` on Linux, run bin command directly (not via node)
+- [ ] **README install instructions:** Often show git clone instead of npm — verify `npm install package-name` actually works
+- [ ] **Build before publish:** Often skipped in workflow — verify `npm run build` step exists and runs before `npm publish`
+- [ ] **Test both install modes:** Often only tested globally — test both `npm install -g` AND `npm install` + `npx`
+- [ ] **LICENSE file:** Often missing from published package — verify in `files` array, check tarball contents
+- [ ] **Version in --version flag:** Often missing or hardcoded — verify reads from package.json dynamically
+- [ ] **Token security:** Often stored insecurely — verify token in GitHub Secrets, not in workflow file
+- [ ] **Prepublish validation:** Often skipped — add `prepublishOnly` script with build + test
 
 ## Recovery Strategies
 
@@ -264,13 +473,16 @@ When pitfalls occur despite prevention, how to recover.
 
 | Pitfall | Recovery Cost | Recovery Steps |
 |---------|---------------|----------------|
-| Unbounded data growth | LOW | Add retention logic + run manual cleanup script on user data directory |
-| Breaking file watcher | LOW | Move storage directory + update path in config + document in migration guide |
-| Poor parsing performance | MEDIUM | Add caching layer + incremental parsing — requires refactor but data unchanged |
-| Bad trend calculations | MEDIUM | Fix algorithm + recalculate from stored raw data (if available) — or reset and start fresh |
-| State pollution bugs | HIGH | Refactor to immutable state model — requires rewrite of navigation system |
-| No data migration | HIGH | Detect old format via heuristics + one-time migration + add versioning going forward |
-| Race conditions | MEDIUM | Add operation queue + retry logic — requires careful testing to avoid new bugs |
+| Published without compiled files | MEDIUM | 1. Add files to package.json, 2. Run build, 3. Publish patch version (can't fix original) |
+| Missing shebang | LOW | 1. Add shebang to source, 2. Rebuild, 3. Publish patch version |
+| Token exposed in git | HIGH | 1. Revoke token immediately at npmjs.com, 2. Rotate to new token, 3. Scan for unauthorized publishes, 4. Git history rewrite (if recent) |
+| Version conflict | MEDIUM | 1. Manually bump version past conflict, 2. Document versioning strategy, 3. Publish with new number |
+| Wrong module system | MEDIUM-HIGH | 1. If <1.0: fix and publish, 2. If >1.0: major version bump (breaking change) or provide dual entry points |
+| Published broken version | MEDIUM | 1. Publish fixed patch version immediately, 2. Add `npm deprecate pkg@bad-version "message"`, 3. Cannot unpublish after 72h |
+| Missing TypeScript types | LOW | 1. Add declarationMap to tsconfig, 2. Add types field to package.json, 3. Publish patch version |
+| Large package size | MEDIUM | 1. Audit with `npm pack`, 2. Reduce files array or add .npmignore, 3. Consider breaking change if >10MB → <1MB |
+| Package name conflict | HIGH | 1. If not published yet: choose new name, 2. If already published: can't change, consider scoped package @user/pkg |
+| Tests not running in CI | LOW | 1. Fix workflow job dependencies, 2. Verify locally, 3. Add required checks in repo settings |
 
 ## Pitfall-to-Phase Mapping
 
@@ -278,37 +490,57 @@ How roadmap phases should address these pitfalls.
 
 | Pitfall | Prevention Phase | Verification |
 |---------|------------------|--------------|
-| Unbounded data growth | Phase 1: Data Collection Setup | Integration test: verify 1000 data points stored, old ones pruned |
-| Breaking file watcher | Phase 1: Data Collection Setup | Integration test: rapid file changes don't trigger infinite render loop |
-| Parsing performance | Phase 2: Detail View Parsing | Load test: 100 plan files parse under 200ms with caching |
-| Trend calculation stability | Phase 2: Trend Calculation | Unit test: synthetic spiky data produces stable rolling averages |
-| State pollution | Phase 3: Interactive Navigation | Navigation test: sequence of drill-downs preserves state correctly |
-| No data migration | Phase 1: Data Collection Setup | Version test: schema version stored, old version detected correctly |
-| File watch races | Phase 4: Integration Testing | Stress test: 50 rapid saves don't cause errors or partial renders |
+| Missing shebang | Phase 1: Package Configuration | Test global install on Linux, run bin command directly |
+| Publishing source instead of dist | Phase 1: Package Configuration | Run `npm pack`, inspect tarball with `tar -tzf`, verify dist/ present |
+| ESM/CommonJS mismatch | Phase 1: Package Configuration | Install in test CommonJS and ESM projects, verify both work |
+| Missing TypeScript declarations | Phase 1: Package Configuration | Install in TypeScript project, verify autocomplete and no @types needed |
+| npm token leakage | Phase 2: CI/CD Setup | Review workflow file, verify token in Secrets, check logs |
+| Version conflicts | Phase 2: CI/CD Setup | Document versioning strategy in README, test workflow version flow |
+| Publishing before tests pass | Phase 2: CI/CD Setup | Verify `needs: test` in workflow, test by pushing bad commit |
+| Binary linking issues | Phase 3: Pre-Publish Validation | Test both global and local install, test on Windows/Linux/macOS |
+| Forgetting to build | Phase 2: CI/CD Setup (workflow) + Phase 1 (prepublishOnly script) | Review workflow, verify prepublishOnly exists, test manual publish fails without build |
+| README out of sync | Phase 4: Post-Release Validation | Follow README instructions in clean environment, verify package exists |
 
 ## Sources
 
-**Official Documentation:**
-- Node.js fs.watch() API documentation (https://nodejs.org/api/fs.html) — watch caveats, race conditions — HIGH confidence
-- Node.js Streams API documentation (https://nodejs.org/api/stream.html) — backpressure, memory management — HIGH confidence
-- SQLite "When to Use" documentation (https://sqlite.org/whentouse.html) — use cases, limitations — HIGH confidence
+**Official Documentation (HIGH confidence):**
+- npm package.json configuration: https://docs.npmjs.com/cli/v10/configuring-npm/package-json
+- GitHub Actions npm publishing: https://docs.github.com/en/actions/publishing-packages/publishing-nodejs-packages
+  - Verified authentication pitfalls, registry-url requirement, --access public for scoped packages
+- TypeScript compiler options: https://www.typescriptlang.org/tsconfig
+  - Verified declaration, declarationMap, sourceMap for npm packages
+- TypeScript Node target mapping: https://github.com/microsoft/TypeScript/wiki/Node-Target-Mapping
+  - Verified Node 20 recommendations, ES2023 target, V8 bugs
+- setup-node action: https://github.com/actions/setup-node
+  - Verified authentication config, caching issues, token requirements
 
-**CLI Tool Design Patterns:**
-- CLI Guidelines (https://clig.dev/) — state management, configuration best practices — MEDIUM-HIGH confidence
-- The Twelve-Factor App (https://12factor.net/) — application design principles — MEDIUM confidence
+**Community Issues (MEDIUM confidence):**
+- npm CLI issues: https://github.com/npm/cli/issues
+  - Issue #8434: CHANGELOG not included by default
+  - Issue #8209: npm publish not including all files
+  - Issue #8286: --dry-run still tries to publish
+  - Issue #8535, #8726: Lockfile synchronization issues
 
-**Real-World Examples:**
-- Ripgrep repository (https://github.com/BurntSushi/ripgrep) — performance patterns with large file sets — MEDIUM confidence
-- Bubble Tea framework (https://github.com/charmbracelet/bubbletea) — terminal UI state management patterns — MEDIUM confidence
-- Zoxide repository (https://github.com/ajeetdsouza/zoxide) — CLI tool with historical tracking (frecency) — LOW-MEDIUM confidence (functionality confirmed, implementation details not fully verified)
-- Remark/micromark documentation — markdown parsing performance considerations — MEDIUM confidence
+**Semantic Release Documentation (MEDIUM confidence):**
+- https://github.com/semantic-release/semantic-release
+  - Verified version conflict prevention, automated versioning benefits
 
-**Project Context:**
-- GSD Dashboard v1.0 codebase analysis — existing architecture, file watching patterns, parser implementation — HIGH confidence
+**Project Context (HIGH confidence):**
+- Current package.json: Has `"type": "module"` but should consider CommonJS for CLI compatibility
+- Current tsconfig.json: Missing `declarationMap: true` for better TypeScript DX
+- No GitHub Actions workflows yet
+- No LICENSE file yet
+- No .npmignore yet (will use .gitignore by default)
 
-**Confidence Assessment:**
-- **Overall confidence: MEDIUM-HIGH** — Core pitfalls (file watching, parsing, data growth) verified through official docs and project analysis. Navigation/UX patterns based on framework patterns and general CLI design principles. Trend calculation issues derived from statistical reasoning and project context. Would increase to HIGH with hands-on testing of similar CLI analytics tools.
+**Training Data (HIGH confidence for general npm/TypeScript practices):**
+- Shebang requirement for Unix bin scripts
+- npm pack testing methodology
+- files array vs .npmignore security implications
+- prepublishOnly script best practice
+- Module system compatibility challenges
+- Token security best practices
 
 ---
-*Pitfalls research for: GSD Dashboard v1.1 — Historical Analytics & Detail Views*
-*Researched: 2026-02-22*
+*Pitfalls research for: npm Publishing Automation for TypeScript CLI Tools*
+*Researched: 2026-02-23*
+*Focus: First-time npm publishing for existing TypeScript CLI*

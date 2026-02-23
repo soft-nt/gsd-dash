@@ -93,6 +93,7 @@ function createMockDashboardData(): DashboardData {
       ]],
     ]),
     archivedMilestones: new Set(),
+    milestoneDurations: new Map(),
   };
 }
 
@@ -163,6 +164,7 @@ describe('renderInteractiveDashboard', () => {
       currentPhaseWaves: [],
       phaseWaves: new Map(),
       archivedMilestones: new Set(),
+      milestoneDurations: new Map(),
     };
 
     const selection = createSelection(0); // No items
@@ -278,6 +280,7 @@ describe('extractNavigableItems', () => {
       currentPhaseWaves: [],
       phaseWaves: new Map(),
       archivedMilestones: new Set(),
+      milestoneDurations: new Map(),
     };
 
     const items = extractNavigableItems(emptyData);

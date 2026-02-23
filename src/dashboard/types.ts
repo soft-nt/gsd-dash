@@ -134,4 +134,5 @@ export interface DashboardData {
   readonly currentPhaseWaves: readonly WaveGroup[];  // wave groupings for the current phase (legacy - use phaseWaves instead)
   readonly phaseWaves: ReadonlyMap<number, readonly WaveGroup[]>;  // wave groupings for all phases, keyed by phase number
   readonly archivedMilestones: ReadonlySet<string>;  // set of archived milestone names (e.g., "v1.0 MVP")
+  readonly milestoneDurations: ReadonlyMap<string, string>;  // map of milestone name → duration text from MILESTONES.md
 }

@@ -492,6 +492,18 @@ export function renderPhaseDetailView(
     sections.push('');
   }
 
+  // Display milestone with duration if available
+  const milestone = phase.milestone;
+  if (milestone) {
+    const durationText = data.milestoneDurations.get(milestone);
+    if (durationText) {
+      sections.push(`  ${bold('Milestone:')} ${milestone} ${dim(`(Duration: ${durationText})`)}`);
+    } else {
+      sections.push(`  ${bold('Milestone:')} ${milestone}`);
+    }
+    sections.push('');
+  }
+
   if (phase.dependsOn) {
     sections.push(`  ${bold('Depends on:')} ${phase.dependsOn}`);
     sections.push('');
